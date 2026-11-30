@@ -107,6 +107,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
 
+    final isMobile = MediaQuery.of(context).size.width < 500;
+
     return Scaffold(
       body: Stack(
         fit: StackFit.expand,
@@ -120,62 +122,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             color: const Color(0xFF1E3A8A).withOpacity(0.50),
           ),
 
-          // Bouton flèche retour repositionné, stylisé et ultra-visible
-          SafeArea(
-            child: Align(
-              alignment: Alignment.topLeft,
-              child: Padding(
-                padding: const EdgeInsets.only(left: 24, top: 20),
-                child: MouseRegion(
-                  cursor: SystemMouseCursors.click,
-                  child: GestureDetector(
-                    onTap: () => context.go('/'),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(30),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.25),
-                            blurRadius: 16,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.arrow_back_rounded, color: Color(0xFF0F172A), size: 20),
-                          SizedBox(width: 8),
-                          Text(
-                            'Retour',
-                            style: TextStyle(
-                              color: Color(0xFF0F172A),
-                              fontWeight: FontWeight.w700,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-
-          // Contenu centré
+          // Contenu centré (avec marge haute pour laisser place au bouton Retour)
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+                padding: EdgeInsets.fromLTRB(isMobile ? 12 : 16, 68, isMobile ? 12 : 16, 24),
                 child: ResponsiveContainer(
                   maxWidth: 480,
+                  padding: EdgeInsets.zero,
                   child: Container(
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(28),
+                      borderRadius: BorderRadius.circular(isMobile ? 22 : 28),
                       border: Border.all(color: const Color(0xFFE2E8F0)),
                       boxShadow: [
                         BoxShadow(
@@ -185,7 +143,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                       ],
                     ),
-                    padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 28),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isMobile ? 20 : 32,
+                      vertical: isMobile ? 22 : 28,
+                    ),
                     child: Form(
                       key: _formKey,
                       child: Column(
@@ -403,6 +364,43 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   fontSize: 13.5,
                                 ),
                               ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          // Bouton flèche retour au-dessus de tout dans le Stack (toujours visible et cliquable)
+          SafeArea(
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: Padding(
+                padding: EdgeInsets.only(left: isMobile ? 14 : 24, top: isMobile ? 12 : 20),
+                child: Material(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(30),
+                  elevation: 6,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(30),
+                    onTap: () => context.canPop() ? context.pop() : context.go('/'),
+                    child: const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.arrow_back_rounded, color: Color(0xFF0F172A), size: 20),
+                          SizedBox(width: 8),
+                          Text(
+                            'Retour',
+                            style: TextStyle(
+                              color: Color(0xFF0F172A),
+                              fontWeight: FontWeight.w700,
+                              fontSize: 14,
                             ),
                           ),
                         ],

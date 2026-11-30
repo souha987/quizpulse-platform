@@ -58,24 +58,27 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
 
+    final isMobile = MediaQuery.of(context).size.width < 500;
+
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
         title: const QuizPulseLogo(size: 32),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.pop(),
+          onPressed: () => context.canPop() ? context.pop() : context.go('/login'),
         ),
       ),
       body: Center(
         child: SingleChildScrollView(
           child: ResponsiveContainer(
             maxWidth: 520,
+            padding: EdgeInsets.zero,
             child: Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+              margin: EdgeInsets.symmetric(horizontal: isMobile ? 12 : 16, vertical: 16),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(28),
+                borderRadius: BorderRadius.circular(isMobile ? 22 : 28),
                 border: Border.all(color: const Color(0xFFE2E8F0)),
                 boxShadow: [
                   BoxShadow(
@@ -85,7 +88,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   ),
                 ],
               ),
-              padding: const EdgeInsets.all(32),
+              padding: EdgeInsets.all(isMobile ? 20 : 32),
               child: Form(
                 key: _formKey,
                 child: Column(

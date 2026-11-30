@@ -102,7 +102,7 @@ class _JoinQuizScreenState extends State<JoinQuizScreen> {
         title: const QuizPulseLogo(size: 32),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.pop(),
+          onPressed: () => context.canPop() ? context.pop() : context.go('/'),
         ),
         actions: [
           TextButton.icon(
