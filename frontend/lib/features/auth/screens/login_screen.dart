@@ -173,7 +173,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 child: ResponsiveContainer(
                   maxWidth: 480,
                   child: Container(
-                    constraints: const BoxConstraints(minHeight: 560),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(28),
@@ -186,7 +185,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                       ],
                     ),
-                    padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 42),
+                    padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 28),
                     child: Form(
                       key: _formKey,
                       child: Column(
@@ -264,8 +263,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                       ),
                                     ],
                                   ),
-                                  if (authState.errorMessage!.toLowerCase().contains('e-mail') ||
-                                      authState.errorMessage!.toLowerCase().contains('mail')) ...[
+                                  if (authState.errorMessage!.toLowerCase().contains('confirm') ||
+                                      authState.errorMessage!.toLowerCase().contains('vérifi')) ...[
                                     const SizedBox(height: 12),
                                     Wrap(
                                       spacing: 8,

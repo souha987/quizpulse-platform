@@ -1,21 +1,23 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_error.dart';
 import '../../../core/utils/app_alert.dart';
+import '../../../providers/auth_provider.dart';
 import '../../../shared/widgets/edutech_dashboard_layout.dart';
 import '../../../shared/widgets/pulse_3d_button.dart';
 
-class AdminUsersScreen extends StatefulWidget {
+class AdminUsersScreen extends ConsumerStatefulWidget {
   const AdminUsersScreen({super.key});
 
   @override
-  State<AdminUsersScreen> createState() => _AdminUsersScreenState();
+  ConsumerState<AdminUsersScreen> createState() => _AdminUsersScreenState();
 }
 
-class _AdminUsersScreenState extends State<AdminUsersScreen> {
+class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
   List<dynamic> _users = [];
   bool _isLoading = true;
   String _selectedRoleFilter = 'TOUS'; // 'TOUS', 'ENSEIGNANT', 'ETUDIANT', 'ADMIN'
@@ -63,6 +65,25 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
   }
 
   Future<void> _toggleStatus(String userId, String email, bool currentActif) async {
+    if (currentActif) {
+      final confirm = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          title: const Text('Suspendre le compte ?'),
+          content: Text('Voulez-vous vraiment suspendre l\'accès de $email ?'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFDC2626), foregroundColor: Colors.white),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Confirmer la suspension'),
+            ),
+          ],
+        ),
+      );
+      if (confirm != true) return;
+    }
     try {
       await apiClient.patch('/admin/users/$userId/toggle-status');
       if (mounted) {
@@ -432,30 +453,42 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                                 width: 140,
                                 child: Align(
                                   alignment: Alignment.centerLeft,
-                                  child: isActif
-                                      ? OutlinedButton.icon(
-                                          style: OutlinedButton.styleFrom(
-                                            foregroundColor: const Color(0xFFEF4444),
-                                            side: const BorderSide(color: Color(0xFFFECACA)),
-                                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                  child: (ref.watch(authProvider).user?.id == u['id'])
+                                      ? Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFFF1F5F9),
+                                            borderRadius: BorderRadius.circular(10),
                                           ),
-                                          onPressed: () => _toggleStatus(u['id'], email, isActif),
-                                          icon: const Icon(Icons.block_rounded, size: 14),
-                                          label: const Text('Suspendre', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800)),
+                                          child: const Text(
+                                            'Vous (Admin)',
+                                            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFF64748B)),
+                                          ),
                                         )
-                                      : ElevatedButton.icon(
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor: const Color(0xFF10B981),
-                                            foregroundColor: Colors.white,
-                                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                                            elevation: 0,
-                                          ),
-                                          onPressed: () => _toggleStatus(u['id'], email, isActif),
-                                          icon: const Icon(Icons.check_circle_outline_rounded, size: 14),
-                                          label: const Text('Réactiver', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800)),
-                                        ),
+                                      : (isActif
+                                          ? OutlinedButton.icon(
+                                              style: OutlinedButton.styleFrom(
+                                                foregroundColor: const Color(0xFFEF4444),
+                                                side: const BorderSide(color: Color(0xFFFECACA)),
+                                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                              ),
+                                              onPressed: () => _toggleStatus(u['id'], email, isActif),
+                                              icon: const Icon(Icons.block_rounded, size: 14),
+                                              label: const Text('Suspendre', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800)),
+                                            )
+                                          : ElevatedButton.icon(
+                                              style: ElevatedButton.styleFrom(
+                                                backgroundColor: const Color(0xFF10B981),
+                                                foregroundColor: Colors.white,
+                                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                                elevation: 0,
+                                              ),
+                                              onPressed: () => _toggleStatus(u['id'], email, isActif),
+                                              icon: const Icon(Icons.check_circle_outline_rounded, size: 14),
+                                              label: const Text('Réactiver', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800)),
+                                            )),
                                 ),
                               ),
                             ],

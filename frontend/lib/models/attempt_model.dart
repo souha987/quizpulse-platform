@@ -6,6 +6,7 @@ class QuestionReviewModel {
   final double pointsObtenus;
   final bool estCorrecte;
   final String? reponseUtilisateurOptionId;
+  final List<String> reponseUtilisateurOptionIds;
   final String? explicationCorrection;
   final List<OptionReviewModel> options;
 
@@ -17,6 +18,7 @@ class QuestionReviewModel {
     required this.pointsObtenus,
     required this.estCorrecte,
     this.reponseUtilisateurOptionId,
+    this.reponseUtilisateurOptionIds = const [],
     this.explicationCorrection,
     required this.options,
   });
@@ -24,6 +26,9 @@ class QuestionReviewModel {
   factory QuestionReviewModel.fromJson(Map<String, dynamic> json) {
     final opts = (json['options'] as List<dynamic>? ?? [])
         .map((o) => OptionReviewModel.fromJson(o as Map<String, dynamic>))
+        .toList();
+    final rawIds = (json['reponseUtilisateurOptionIds'] as List<dynamic>? ?? [])
+        .map((e) => e.toString())
         .toList();
 
     return QuestionReviewModel(
@@ -34,6 +39,9 @@ class QuestionReviewModel {
       pointsObtenus: (json['pointsObtenus'] as num?)?.toDouble() ?? 0.0,
       estCorrecte: json['estCorrecte'] ?? false,
       reponseUtilisateurOptionId: json['reponseUtilisateurOptionId'],
+      reponseUtilisateurOptionIds: rawIds.isNotEmpty
+          ? rawIds
+          : (json['reponseUtilisateurOptionId'] != null ? [json['reponseUtilisateurOptionId'].toString()] : []),
       explicationCorrection: json['explicationCorrection'],
       options: opts,
     );
@@ -117,29 +125,48 @@ class AttemptResultModel {
 
 class AttemptHistoryItemModel {
   final String id;
+  final String quizId;
   final String quizTitre;
   final DateTime dateDebut;
   final double score;
+  final double totalPointsPossible;
+  final double noteSur20;
+  final String? matiereNom;
+  final bool estPublic;
   final String statut;
   final int nbAvertissementsTriche;
 
   AttemptHistoryItemModel({
     required this.id,
+    this.quizId = '',
     required this.quizTitre,
     required this.dateDebut,
     required this.score,
+    this.totalPointsPossible = 0.0,
+    this.noteSur20 = 0.0,
+    this.matiereNom,
+    this.estPublic = false,
     required this.statut,
     required this.nbAvertissementsTriche,
   });
 
   factory AttemptHistoryItemModel.fromJson(Map<String, dynamic> json) {
+    final parsedScore = (json['score'] as num?)?.toDouble() ?? 0.0;
+    final parsedTotal = (json['totalPointsPossible'] as num?)?.toDouble() ?? 0.0;
+    final parsedNote20 = (json['noteSur20'] as num?)?.toDouble() ??
+        (parsedTotal > 0 ? ((parsedScore / parsedTotal) * 20.0) : parsedScore);
     return AttemptHistoryItemModel(
       id: json['id'] ?? '',
+      quizId: json['quizId'] ?? json['quiz']?['id'] ?? '',
       quizTitre: json['quiz']?['titre'] ?? 'Quiz',
       dateDebut: json['dateDebut'] != null
-          ? DateTime.parse(json['dateDebut'])
+          ? DateTime.parse(json['dateDebut']).toLocal()
           : DateTime.now(),
-      score: (json['score'] as num?)?.toDouble() ?? 0.0,
+      score: parsedScore,
+      totalPointsPossible: parsedTotal,
+      noteSur20: parsedNote20,
+      matiereNom: json['matiereNom'] ?? json['quiz']?['categorie']?['matiere']?['nom'],
+      estPublic: json['estPublic'] ?? json['quiz']?['estPublic'] ?? false,
       statut: json['statut'] ?? 'TERMINEE',
       nbAvertissementsTriche: json['nbAvertissementsTriche'] ?? 0,
     );

@@ -231,8 +231,8 @@ export class QuizService {
       throw new AppError('Non autorisé à dupliquer un quiz appartenant à un autre enseignant', 403);
     }
 
-    let copyTitle = `${original.titre} (Copie)`;
     let copyIndex = 2;
+    let copyTitle = `${original.titre} ${copyIndex}`;
     while (
       await prisma.quiz.findFirst({
         where: {
@@ -241,8 +241,8 @@ export class QuizService {
         },
       })
     ) {
-      copyTitle = `${original.titre} (Copie ${copyIndex})`;
       copyIndex++;
+      copyTitle = `${original.titre} ${copyIndex}`;
     }
 
     const newQuiz = await this.createQuiz(
@@ -398,6 +398,12 @@ export class QuizService {
     const quiz = await quizRepository.findByPin(pin.trim());
     if (!quiz) {
       throw new AppError('Code PIN invalide. Aucun quiz correspondant.', 404);
+    }
+    if (quiz.statut !== StatutQuiz.PUBLIE) {
+      throw new AppError('Ce quiz n\'est pas encore disponible', 403);
+    }
+    if (quiz.classe && quiz.classe.estSupprimee) {
+      throw new AppError('Ce quiz n\'est plus disponible (sa classe a été supprimée par l\'enseignant)', 403);
     }
     return quiz;
   }

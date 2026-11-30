@@ -34,6 +34,9 @@ export class PublicController {
           statut: true,
           estPublic: true,
           dateCreation: true,
+          classe: {
+            select: { estSupprimee: true },
+          },
           enseignant: {
             select: { id: true, nom: true, prenom: true },
           },
@@ -46,7 +49,7 @@ export class PublicController {
         },
       });
 
-      if (!quiz) {
+      if (!quiz || !quiz.estPublic || quiz.statut !== 'PUBLIE' || quiz.classe?.estSupprimee) {
         throw new AppError('Quiz introuvable', 404);
       }
 

@@ -13,9 +13,11 @@ export class AttemptController {
     try {
       const quizId = req.params.id as string;
       const userId = req.user?.userId;
+      const role = req.user?.role;
+      const isPreview = req.query.preview === 'true';
       const identifiantSession = (req.headers['x-session-id'] as string) || (req.query.sessionId as string);
 
-      const result = await attemptService.startQuiz(quizId, userId, identifiantSession);
+      const result = await attemptService.startQuiz(quizId, userId, identifiantSession, role, isPreview);
       res.status(200).json(result);
     } catch (error) {
       next(error);
@@ -31,7 +33,7 @@ export class AttemptController {
   async submitAttempt(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
       const tentativeId = req.params.id as string;
-      const { reponses, identifiantSession, estExpiree, isAutoExpired } = req.body;
+      const { reponses, identifiantSession, estExpiree, isAutoExpired, quizId } = req.body;
       const headerSessionId = req.headers['x-session-id'] as string;
       const session = identifiantSession || headerSessionId;
       const userId = req.user?.userId;
@@ -44,7 +46,8 @@ export class AttemptController {
         userId,
         session,
         hasExpired,
-        role
+        role,
+        quizId
       );
       res.status(200).json(result);
     } catch (error) {

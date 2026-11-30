@@ -220,7 +220,14 @@ export class AttemptRepository {
             titre: true,
             description: true,
             dureeMinutes: true,
+            estPublic: true,
             modeExamenSecurise: true,
+            categorie: {
+              include: { matiere: true },
+            },
+            questions: {
+              select: { points: true },
+            },
           },
         },
       },

@@ -16,7 +16,7 @@ class EdutechDashboardLayout extends ConsumerWidget {
     required this.activeRoute,
   });
 
-  String _getBreadcrumbTitle(String route) {
+  String _getBreadcrumbTitle(String route, bool isStudent) {
     switch (route) {
       case 'admin_dashboard':
         return 'Administration / Vue d\'ensemble';
@@ -31,9 +31,9 @@ class EdutechDashboardLayout extends ConsumerWidget {
       case 'classes':
         return 'Mes classes';
       case 'quiz':
-        return 'Gestion des Quiz';
+        return isStudent ? 'Quiz assignés' : 'Gestion des Quiz';
       case 'results':
-        return 'Résultats & Évaluations';
+        return isStudent ? 'Mes résultats' : 'Résultats & Analyses';
       case 'pricing':
       case 'subscription':
         return 'Abonnement';
@@ -47,9 +47,12 @@ class EdutechDashboardLayout extends ConsumerWidget {
     final authState = ref.watch(authProvider);
     final user = authState.user;
     final isAdmin = authState.role == UserRole.admin;
-    final isTeacher = authState.role == UserRole.enseignant;
+    final showAdminMenu = isAdmin && activeRoute.startsWith('admin_');
+    final isTeacher = authState.role == UserRole.enseignant || (isAdmin && !showAdminMenu);
     final isStudent = authState.role == UserRole.etudiant;
-    final isDesktop = MediaQuery.of(context).size.width > 950;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isDesktop = screenWidth > 950;
+    final isNarrowMobile = screenWidth < 520;
 
     final initials = user != null
         ? '${user.prenom.isNotEmpty ? user.prenom[0] : ""}${user.nom.isNotEmpty ? user.nom[0] : ""}'.toUpperCase()
@@ -90,7 +93,7 @@ class EdutechDashboardLayout extends ConsumerWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
                     child: Text(
-                      isAdmin ? 'ADMINISTRATION' : (isTeacher ? 'ESPACE ENSEIGNANT' : 'ESPACE ÉLÈVE'),
+                      showAdminMenu ? 'ADMINISTRATION' : (isTeacher ? 'ESPACE ENSEIGNANT' : 'ESPACE ÉLÈVE'),
                       style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
@@ -101,7 +104,7 @@ class EdutechDashboardLayout extends ConsumerWidget {
                   ),
 
                   // Menu Navigation
-                  if (isAdmin) ...[
+                  if (showAdminMenu) ...[
                     _buildNavItem(
                       context,
                       icon: Icons.dashboard_outlined,
@@ -195,6 +198,13 @@ class EdutechDashboardLayout extends ConsumerWidget {
                       isActive: activeRoute == 'results',
                       onTap: () => context.go('/student/history'),
                     ),
+                    _buildNavItem(
+                      context,
+                      icon: Icons.pin_outlined,
+                      label: 'Rejoindre (PIN / QR)',
+                      isActive: false,
+                      onTap: () => context.push('/student/join'),
+                    ),
                   ],
                 ],
               ),
@@ -202,7 +212,7 @@ class EdutechDashboardLayout extends ConsumerWidget {
           ),
 
           // Carte Statut Bas de Sidebar
-          if (isAdmin)
+          if (showAdminMenu || (isAdmin && !showAdminMenu))
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               child: Container(
@@ -226,18 +236,21 @@ class EdutechDashboardLayout extends ConsumerWidget {
                       ],
                     ),
                     const SizedBox(height: 4),
-                    const Text(
-                      'Mode supervision global actif.',
-                      style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                    Text(
+                      showAdminMenu ? 'Mode supervision global actif.' : 'Mode aperçu enseignant.',
+                      style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
                     ),
                     const SizedBox(height: 8),
                     InkWell(
-                      onTap: () => context.go('/teacher'),
-                      child: const Row(
+                      onTap: () => context.go(showAdminMenu ? '/teacher' : '/admin'),
+                      child: Row(
                         children: [
-                          Text('Vue enseignant', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFF2563EB))),
-                          SizedBox(width: 4),
-                          Icon(Icons.arrow_forward_rounded, size: 12, color: Color(0xFF2563EB)),
+                          Text(
+                            showAdminMenu ? 'Vue enseignant' : 'Retour Vue Admin',
+                            style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFF2563EB)),
+                          ),
+                          const SizedBox(width: 4),
+                          const Icon(Icons.arrow_forward_rounded, size: 12, color: Color(0xFF2563EB)),
                         ],
                       ),
                     ),
@@ -328,62 +341,141 @@ class EdutechDashboardLayout extends ConsumerWidget {
                       ],
 
                       // Fil d'Ariane
-                      Text(
-                        _getBreadcrumbTitle(activeRoute),
-                        style: const TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF0F172A),
+                      Expanded(
+                        child: Text(
+                          _getBreadcrumbTitle(activeRoute, isStudent),
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF0F172A),
+                          ),
                         ),
                       ),
-
-                      const Spacer(),
 
                       // Bouton Retour Accueil
-                      TextButton.icon(
-                        style: TextButton.styleFrom(
-                          foregroundColor: const Color(0xFF475569),
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      if (isNarrowMobile)
+                        IconButton(
+                          tooltip: 'Accueil public',
+                          onPressed: () => context.go('/'),
+                          icon: const Icon(Icons.home_outlined, size: 18, color: Color(0xFF475569)),
+                        )
+                      else
+                        TextButton.icon(
+                          style: TextButton.styleFrom(
+                            foregroundColor: const Color(0xFF475569),
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          ),
+                          onPressed: () => context.go('/'),
+                          icon: const Icon(Icons.home_outlined, size: 16),
+                          label: const Text('Accueil public', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500)),
                         ),
-                        onPressed: () => context.go('/'),
-                        icon: const Icon(Icons.home_outlined, size: 16),
-                        label: const Text('Accueil public', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500)),
-                      ),
 
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 6),
                       const SizedBox(height: 20, child: VerticalDivider(color: Color(0xFFE2E8F0), width: 1)),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 6),
 
                       // Profil Utilisateur
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          CircleAvatar(
-                            radius: 15,
-                            backgroundColor: const Color(0xFFEFF6FF),
-                            child: Text(
-                              initials,
-                              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF2563EB)),
+                          InkWell(
+                            borderRadius: BorderRadius.circular(20),
+                            onTap: () {
+                              showDialog(
+                                context: context,
+                                builder: (ctx) => AlertDialog(
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                                  title: Row(
+                                    children: [
+                                      CircleAvatar(
+                                        radius: 18,
+                                        backgroundColor: const Color(0xFFEFF6FF),
+                                        child: Text(
+                                          initials,
+                                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF2563EB)),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(fullName, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                                            Text(roleLabel, style: const TextStyle(fontSize: 12, color: Color(0xFF64748B), fontWeight: FontWeight.w500)),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  content: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      if (user?.email != null) ...[
+                                        const Text('Adresse e-mail', style: TextStyle(fontSize: 11.5, color: Color(0xFF64748B), fontWeight: FontWeight.w600)),
+                                        const SizedBox(height: 2),
+                                        Text(user!.email, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Color(0xFF0F172A))),
+                                      ],
+                                    ],
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () => Navigator.pop(ctx),
+                                      child: const Text('Fermer'),
+                                    ),
+                                    ElevatedButton.icon(
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: const Color(0xFFDC2626),
+                                        foregroundColor: Colors.white,
+                                      ),
+                                      onPressed: () async {
+                                        Navigator.pop(ctx);
+                                        await ref.read(authProvider.notifier).logout();
+                                        if (context.mounted) context.go('/');
+                                      },
+                                      icon: const Icon(Icons.logout_rounded, size: 16),
+                                      label: const Text('Se déconnecter'),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  CircleAvatar(
+                                    radius: 15,
+                                    backgroundColor: const Color(0xFFEFF6FF),
+                                    child: Text(
+                                      initials,
+                                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF2563EB)),
+                                    ),
+                                  ),
+                                  if (isDesktop) ...[
+                                    const SizedBox(width: 8),
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Text(
+                                          fullName,
+                                          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5, color: Color(0xFF0F172A)),
+                                        ),
+                                        Text(
+                                          roleLabel,
+                                          style: const TextStyle(fontSize: 10.5, color: Color(0xFF64748B)),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ],
+                              ),
                             ),
                           ),
-                          if (isDesktop) ...[
-                            const SizedBox(width: 8),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  fullName,
-                                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5, color: Color(0xFF0F172A)),
-                                ),
-                                Text(
-                                  roleLabel,
-                                  style: const TextStyle(fontSize: 10.5, color: Color(0xFF64748B)),
-                                ),
-                              ],
-                            ),
-                          ],
-                          const SizedBox(width: 8),
+                          const SizedBox(width: 4),
                           IconButton(
                             icon: const Icon(Icons.logout_rounded, size: 18, color: Color(0xFF64748B)),
                             tooltip: 'Déconnexion',
@@ -445,7 +537,12 @@ class EdutechDashboardLayout extends ConsumerWidget {
               color: isActive ? const Color(0xFF1D4ED8) : const Color(0xFF334155),
             ),
           ),
-          onTap: onTap,
+          onTap: () {
+            if (Scaffold.maybeOf(context)?.isDrawerOpen ?? false) {
+              Navigator.of(context).pop();
+            }
+            onTap();
+          },
         ),
       ),
     );

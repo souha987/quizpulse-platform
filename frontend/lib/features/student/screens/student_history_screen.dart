@@ -61,20 +61,16 @@ class _StudentHistoryScreenState extends ConsumerState<StudentHistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final totalCount = _attempts.length;
-    final validAttempts = _attempts.where((a) => a.statut == 'TERMINEE' || a.score > 0).toList();
-    final passedCount = validAttempts.where((a) {
-      final scoreSur20 = a.score > 5.0 ? a.score : (a.score * 4.0);
-      return scoreSur20 >= 10.0;
-    }).length;
+    final validAttempts = _attempts
+        .where((a) => a.statut == 'TERMINEE' || a.statut == 'EXPIREE' || a.statut == 'ANNULEE_TRICHE')
+        .toList();
+    final totalCount = validAttempts.length;
+    final passedCount = validAttempts.where((a) => a.statut != 'ANNULEE_TRICHE' && a.noteSur20 >= 10.0).length;
     final passRate = validAttempts.isNotEmpty ? ((passedCount / validAttempts.length) * 100).toInt() : 0;
 
     double avgScoreSur20 = 0.0;
     if (validAttempts.isNotEmpty) {
-      final sum = validAttempts.fold<double>(0.0, (acc, a) {
-        final scoreSur20 = a.score > 5.0 ? a.score : (a.score * 4.0);
-        return acc + scoreSur20;
-      });
+      final sum = validAttempts.fold<double>(0.0, (acc, a) => acc + a.noteSur20);
       avgScoreSur20 = sum / validAttempts.length;
     }
 
@@ -198,14 +194,12 @@ class _StudentHistoryScreenState extends ConsumerState<StudentHistoryScreen> {
                   final idx = entry.key;
                   final item = entry.value;
                   final isEnCours = item.statut == 'EN_COURS';
-                  final isExpiree = item.statut == 'EXPIREE';
-                  final isPass = !isEnCours && item.score >= 10.0;
-                  final isMath = item.quizTitre.contains('Algèbre');
-                  final isBio = item.quizTitre.contains('cellules') || item.quizTitre.contains('Biologie');
-                  final subjectName = isMath ? 'Mathématiques' : (isBio ? 'Biologie' : 'Histoire');
-                  final subjectColor = isMath
-                      ? const Color(0xFF2563EB)
-                      : (isBio ? const Color(0xFF10B981) : const Color(0xFFF43F5E));
+                  final isCheated = item.statut == 'ANNULEE_TRICHE';
+                  final isPass = !isEnCours && !isCheated && item.noteSur20 >= 10.0;
+                  final subjectName = item.matiereNom ?? 'Évaluation';
+                  final subjectColor = isPass
+                      ? const Color(0xFF10B981)
+                      : (isEnCours ? const Color(0xFFF59E0B) : const Color(0xFF2563EB));
 
                   return FadeSlideIn(
                     index: idx,
@@ -224,7 +218,9 @@ class _StudentHistoryScreenState extends ConsumerState<StudentHistoryScreen> {
                         ],
                       ),
                       clipBehavior: Clip.antiAlias,
-                      child: IntrinsicHeight(
+                      child: InkWell(
+                        onTap: isEnCours ? null : () => _showAttemptReviewModal(item),
+                        child: IntrinsicHeight(
                         child: Row(
                           children: [
                             // Bordure gauche colorée
@@ -308,31 +304,39 @@ class _StudentHistoryScreenState extends ConsumerState<StudentHistoryScreen> {
                                       crossAxisAlignment: CrossAxisAlignment.end,
                                       children: [
                                         Text(
-                                          '${item.score.toStringAsFixed(1)} / 20',
+                                          isEnCours ? '— / 20' : '${item.noteSur20.toStringAsFixed(1)} / 20',
                                           style: TextStyle(
                                             fontSize: 18,
                                             fontWeight: FontWeight.w900,
-                                            color: item.statut == 'ANNULEE_TRICHE'
-                                                ? const Color(0xFFDC2626)
-                                                : (item.score >= 10.0 ? const Color(0xFF10B981) : const Color(0xFFDC2626)),
+                                            color: isEnCours
+                                                ? const Color(0xFFB45309)
+                                                : (isCheated
+                                                    ? const Color(0xFFDC2626)
+                                                    : (item.noteSur20 >= 10.0 ? const Color(0xFF10B981) : const Color(0xFFDC2626))),
                                           ),
                                         ),
                                         const SizedBox(height: 4),
                                         Container(
                                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                           decoration: BoxDecoration(
-                                            color: item.statut == 'ANNULEE_TRICHE' ? const Color(0xFFFEF2F2) : const Color(0xFFECFDF5),
+                                            color: isEnCours
+                                                ? const Color(0xFFFEF3C7)
+                                                : (isCheated ? const Color(0xFFFEF2F2) : const Color(0xFFECFDF5)),
                                             borderRadius: BorderRadius.circular(6),
                                             border: Border.all(
-                                              color: item.statut == 'ANNULEE_TRICHE' ? const Color(0xFFFECACA) : const Color(0xFFA7F3D0),
+                                              color: isEnCours
+                                                  ? const Color(0xFFFDE68A)
+                                                  : (isCheated ? const Color(0xFFFECACA) : const Color(0xFFA7F3D0)),
                                             ),
                                           ),
                                           child: Text(
-                                            item.statut == 'ANNULEE_TRICHE' ? 'Fraude' : 'Terminé',
+                                            isEnCours ? 'En cours' : (isCheated ? 'Fraude' : 'Terminé'),
                                             style: TextStyle(
                                               fontSize: 11,
                                               fontWeight: FontWeight.w700,
-                                              color: item.statut == 'ANNULEE_TRICHE' ? const Color(0xFFDC2626) : const Color(0xFF059669),
+                                              color: isEnCours
+                                                  ? const Color(0xFFB45309)
+                                                  : (isCheated ? const Color(0xFFDC2626) : const Color(0xFF059669)),
                                             ),
                                           ),
                                         ),
@@ -346,11 +350,145 @@ class _StudentHistoryScreenState extends ConsumerState<StudentHistoryScreen> {
                         ),
                       ),
                     ),
+                  ),
                   );
                 }).toList(),
               ),
           ],
         ),
+      ),
+    );
+  }
+
+  Future<void> _showAttemptReviewModal(AttemptHistoryItemModel item) async {
+    showDialog(
+      context: context,
+      builder: (ctx) => FutureBuilder(
+        future: apiClient.get('/attempts/${item.id}/review'),
+        builder: (ctx, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const AlertDialog(
+              content: SizedBox(height: 100, child: Center(child: CircularProgressIndicator())),
+            );
+          }
+          if (snapshot.hasError) {
+            return AlertDialog(
+              title: Text(item.quizTitre),
+              content: const Text('Impossible de charger les détails de cette copie.'),
+              actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Fermer'))],
+            );
+          }
+          final data = snapshot.data?.data as Map<String, dynamic>? ?? {};
+          final reponses = data['reponses'] as List<dynamic>? ?? [];
+          final questions = data['quiz']?['questions'] as List<dynamic>? ?? [];
+          final isFreePublic = (data['quiz']?['estPublic'] == true) && (data['quiz']?['modeExamenSecurise'] != true);
+
+          return AlertDialog(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(item.quizTitre, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 4),
+                Text(
+                  'Note : ${item.noteSur20.toStringAsFixed(1)} / 20 • ${item.statut}',
+                  style: const TextStyle(fontSize: 13, color: Color(0xFF2563EB), fontWeight: FontWeight.w700),
+                ),
+              ],
+            ),
+            content: SizedBox(
+              width: 520,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (!isFreePublic)
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        margin: const EdgeInsets.only(bottom: 12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF8FAFC),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                        ),
+                        child: const Text(
+                          'Pour les évaluations de classe ou examens sécurisés, le corrigé détaillé reste confidentiel.',
+                          style: TextStyle(fontSize: 12.5, color: Color(0xFF64748B)),
+                        ),
+                      ),
+                    ...questions.asMap().entries.map((e) {
+                      final idx = e.key + 1;
+                      final q = e.value as Map<String, dynamic>;
+                      final qId = q['id'];
+                      final rep = reponses.cast<Map<String, dynamic>?>().firstWhere(
+                        (r) => r?['questionId'] == qId,
+                        orElse: () => null,
+                      );
+                      final isCorrect = rep?['estCorrecte'] == true;
+                      final opts = q['options'] as List<dynamic>? ?? [];
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: rep == null
+                                ? const Color(0xFFE2E8F0)
+                                : (isCorrect ? const Color(0xFFA7F3D0) : const Color(0xFFFECACA)),
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Q$idx. ${q['enonce'] ?? ''}',
+                              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
+                            ),
+                            const SizedBox(height: 6),
+                            ...opts.map((opt) {
+                              final o = opt as Map<String, dynamic>;
+                              final selected = rep?['optionId'] == o['id'] ||
+                                  (rep?['reponseTexte']?.toString().contains(o['id'].toString()) ?? false);
+                              final correctOpt = o['estCorrecte'] == true;
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 2),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      selected ? Icons.check_box : Icons.check_box_outline_blank,
+                                      size: 16,
+                                      color: selected ? const Color(0xFF2563EB) : const Color(0xFF94A3B8),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Expanded(
+                                      child: Text(
+                                        o['texte'] ?? '',
+                                        style: TextStyle(
+                                          fontSize: 12.5,
+                                          fontWeight: (selected || (isFreePublic && correctOpt)) ? FontWeight.w700 : FontWeight.normal,
+                                          color: (isFreePublic && correctOpt) ? const Color(0xFF059669) : const Color(0xFF334155),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }),
+                          ],
+                        ),
+                      );
+                    }),
+                  ],
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Fermer')),
+            ],
+          );
+        },
       ),
     );
   }
@@ -413,26 +551,26 @@ class _StudentHistoryScreenState extends ConsumerState<StudentHistoryScreen> {
 
     // Tri chronologique des évaluations (de la plus ancienne à la plus récente)
     final finishedAttempts = _attempts
-        .where((a) => a.statut == 'TERMINEE' || a.score > 0)
+        .where((a) => a.statut == 'TERMINEE' || a.statut == 'EXPIREE' || a.statut == 'ANNULEE_TRICHE')
         .toList();
-    final dataPool = finishedAttempts.isNotEmpty ? finishedAttempts : _attempts;
+    if (finishedAttempts.isEmpty) return const SizedBox.shrink();
+    final dataPool = finishedAttempts;
     // Affiche jusqu'aux 15 dernières évaluations pour couvrir l'historique complet sans surcharger l'axe
     final chartAttempts = dataPool.take(15).toList().reversed.toList();
 
     List<FlSpot> spots;
     if (chartAttempts.length == 1) {
       spots = [
-        FlSpot(0, chartAttempts[0].score.clamp(0.0, 20.0)),
-        FlSpot(1, chartAttempts[0].score.clamp(0.0, 20.0)),
+        FlSpot(0, chartAttempts[0].noteSur20.clamp(0.0, 20.0)),
+        FlSpot(1, chartAttempts[0].noteSur20.clamp(0.0, 20.0)),
       ];
     } else {
       spots = chartAttempts.asMap().entries.map((e) {
-        return FlSpot(e.key.toDouble(), e.value.score.clamp(0.0, 20.0));
+        return FlSpot(e.key.toDouble(), e.value.noteSur20.clamp(0.0, 20.0));
       }).toList();
     }
 
-    final double maxScore = chartAttempts.map((e) => e.score).reduce((a, b) => a > b ? a : b);
-    final double topY = (maxScore > 5 ? 20.0 : 5.0);
+    const double topY = 20.0;
 
     return FadeSlideIn(
       index: 3,

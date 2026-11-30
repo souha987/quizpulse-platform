@@ -83,7 +83,7 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
   Future<void> _saveQuiz() async {
     if (!_formKey.currentState!.validate()) return;
 
-    final finalStatut = _estPublic ? 'PUBLIE' : _statut;
+    final finalStatut = _statut;
     if (_isEditing && finalStatut == 'PUBLIE' && _questions.isEmpty) {
       AppAlert.warning(context, 'Vous devez ajouter au moins une question avant de pouvoir publier ce quiz.');
       return;
@@ -287,7 +287,7 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
                       'options': validOptions,
                     });
                     Navigator.pop(ctx);
-                    _loadQuizDetails();
+                    _refreshQuestionsOnly();
                   } catch (e) {
                     final msg = getErrorMessage(e, 'Erreur lors de l\'ajout');
                     if (mounted) {
@@ -493,7 +493,7 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
                       'options': validOptions,
                     });
                     if (ctx.mounted) Navigator.pop(ctx);
-                    _loadQuizDetails();
+                    _refreshQuestionsOnly();
                   } catch (e) {
                     final msg = getErrorMessage(e, 'Erreur lors de la modification');
                     if (mounted) {
@@ -510,11 +510,44 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
     );
   }
 
+  Future<void> _refreshQuestionsOnly() async {
+    if (!_isEditing) return;
+    try {
+      final res = await apiClient.get('/quiz/${widget.quizId}');
+      final quiz = QuizModel.fromJson(res.data);
+      if (mounted) {
+        setState(() {
+          _questions = quiz.questions ?? [];
+        });
+      }
+    } catch (_) {}
+  }
+
   Future<void> _deleteQuestion(String questionId) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        title: const Text('Supprimer la question ?'),
+        content: const Text('Voulez-vous vraiment supprimer cette question du quiz ?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFDC2626), foregroundColor: Colors.white),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Supprimer'),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true) return;
     try {
       await apiClient.delete('/quiz/${widget.quizId}/questions/$questionId');
-      _loadQuizDetails();
-    } catch (_) {}
+      await _refreshQuestionsOnly();
+      if (mounted) AppAlert.success(context, 'Question supprimée');
+    } catch (e) {
+      if (mounted) AppAlert.error(context, getErrorMessage(e, 'Erreur lors de la suppression'));
+    }
   }
 
   Future<void> _onReorderQuestions(int oldIndex, int newIndex) async {
@@ -696,7 +729,9 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
                               ),
                               const SizedBox(height: 14),
                               DropdownButtonFormField<String?>(
-                                value: _classeId,
+                                value: (_classeId != null && _availableClasses.any((c) => c['id'] == _classeId))
+                                    ? _classeId
+                                    : null,
                                 decoration: InputDecoration(
                                   labelText: 'Classe assignée',
                                   helperText: _estPublic

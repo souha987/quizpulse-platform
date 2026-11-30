@@ -41,7 +41,7 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
   Future<void> _toggleVisibility(String quizId, bool currentPublic, String quizTitle) async {
     try {
       final willBePublic = !currentPublic;
-      await apiClient.put('/quiz/$quizId', data: {'estPublic': willBePublic, 'statut': 'PUBLIE'});
+      await apiClient.put('/quiz/$quizId', data: {'estPublic': willBePublic});
       if (mounted) {
         if (willBePublic) {
           AppAlert.success(
@@ -62,6 +62,110 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
         AppAlert.error(context, msg);
       }
     }
+  }
+
+  Future<void> _showQuizInspector(String quizId, String titre) async {
+    showDialog(
+      context: context,
+      builder: (ctx) => FutureBuilder(
+        future: apiClient.get('/quiz/$quizId'),
+        builder: (ctx, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const AlertDialog(
+              content: SizedBox(height: 100, child: Center(child: CircularProgressIndicator())),
+            );
+          }
+          if (snapshot.hasError) {
+            return AlertDialog(
+              title: Text(titre),
+              content: const Text('Impossible de charger les questions de ce quiz.'),
+              actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Fermer'))],
+            );
+          }
+          final data = snapshot.data?.data as Map<String, dynamic>? ?? {};
+          final questions = data['questions'] as List<dynamic>? ?? [];
+          final statut = (data['statut'] ?? 'BROUILLON').toString();
+          return AlertDialog(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(titre, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 4),
+                Text(
+                  'Statut : $statut • ${questions.length} question(s)',
+                  style: const TextStyle(fontSize: 12.5, color: Color(0xFF64748B), fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
+            content: SizedBox(
+              width: 520,
+              child: questions.isEmpty
+                  ? const Text('Ce quiz ne contient aucune question pour le moment.')
+                  : SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: questions.asMap().entries.map((e) {
+                          final q = e.value as Map<String, dynamic>;
+                          final opts = q['options'] as List<dynamic>? ?? [];
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: 10),
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF8FAFC),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: const Color(0xFFE2E8F0)),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Q${e.key + 1}. ${q['enonce'] ?? ''}',
+                                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
+                                ),
+                                const SizedBox(height: 6),
+                                ...opts.map((o) {
+                                  final opt = o as Map<String, dynamic>;
+                                  final ok = opt['estCorrecte'] == true;
+                                  return Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: 2),
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          ok ? Icons.check_circle : Icons.radio_button_unchecked,
+                                          size: 15,
+                                          color: ok ? const Color(0xFF10B981) : const Color(0xFF94A3B8),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Expanded(
+                                          child: Text(
+                                            opt['texte'] ?? '',
+                                            style: TextStyle(
+                                              fontSize: 12.5,
+                                              fontWeight: ok ? FontWeight.w700 : FontWeight.normal,
+                                              color: ok ? const Color(0xFF047857) : const Color(0xFF334155),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                }),
+                              ],
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Fermer')),
+            ],
+          );
+        },
+      ),
+    );
   }
 
   Future<void> _deleteQuiz(String quizId, String quizTitle) async {
@@ -440,7 +544,7 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            // Bouton Tester le Quiz
+                            // Bouton Inspecter le Quiz (vue modération sans examen chronométré)
                             OutlinedButton.icon(
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: const Color(0xFF27272A),
@@ -448,9 +552,9 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
                                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                               ),
-                              onPressed: () => context.push('/student/quiz/$quizId'),
-                              icon: const Icon(Icons.play_arrow_rounded, size: 16, color: Color(0xFF2563EB)),
-                              label: const Text('Tester', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+                              onPressed: () => _showQuizInspector(quizId, titre),
+                              icon: const Icon(Icons.visibility_outlined, size: 16, color: Color(0xFF2563EB)),
+                              label: const Text('Inspecter', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
                             ),
                             const SizedBox(width: 8),
 

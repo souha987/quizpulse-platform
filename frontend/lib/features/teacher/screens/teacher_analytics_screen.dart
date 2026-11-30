@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -146,6 +147,14 @@ class _TeacherAnalyticsScreenState extends ConsumerState<TeacherAnalyticsScreen>
               ),
             ),
             actions: [
+              TextButton.icon(
+                onPressed: () {
+                  Clipboard.setData(ClipboardData(text: csvString));
+                  AppAlert.success(context, 'Contenu CSV copié dans le presse-papiers !');
+                },
+                icon: const Icon(Icons.copy_rounded, size: 16),
+                label: const Text('Copier le CSV'),
+              ),
               TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Fermer')),
             ],
           ),
@@ -153,7 +162,7 @@ class _TeacherAnalyticsScreenState extends ConsumerState<TeacherAnalyticsScreen>
       }
     } catch (e) {
       if (mounted) {
-        AppAlert.error(context, 'Erreur lors de l\'export CSV');
+        AppAlert.error(context, getErrorMessage(e, 'L\'export CSV est réservé aux abonnés Pro'));
       }
     }
   }
@@ -342,7 +351,7 @@ class _TeacherAnalyticsScreenState extends ConsumerState<TeacherAnalyticsScreen>
                     ),
                     EdTechStatCard(
                       title: 'Score moyen',
-                      value: '${(scoreMoyen * 4).toStringAsFixed(1)}/20',
+                      value: '${((_analytics!['noteMoyenneSur20'] as num?)?.toDouble() ?? (scoreMoyen * 4)).toStringAsFixed(1)}/20',
                       subtitle: 'Note officielle promo',
                       icon: Icons.emoji_events_outlined,
                       variationText: 'Standard',
@@ -671,7 +680,7 @@ class _TeacherAnalyticsScreenState extends ConsumerState<TeacherAnalyticsScreen>
                                     icon: const Icon(Icons.restart_alt, size: 14),
                                     label: const Text('Réinitialiser', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
                                     onPressed: () => _confirmResetAttempt(
-                                      att['id']?.toString() ?? '',
+                                      (att['tentativeId'] ?? att['id'] ?? '').toString(),
                                       studentDisplayName,
                                     ),
                                   ),

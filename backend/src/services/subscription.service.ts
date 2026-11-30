@@ -15,15 +15,25 @@ export class SubscriptionService {
     // Compter les quiz créés durant le mois calendaire en cours
     const now = new Date();
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-    const quizCreatedThisMonth = await prisma.quiz.count({
-      where: {
-        enseignantId,
-        dateCreation: { gte: startOfMonth },
-      },
-    });
+    const [quizCreatedThisMonth, activeClassesCount] = await Promise.all([
+      prisma.quiz.count({
+        where: {
+          enseignantId,
+          dateCreation: { gte: startOfMonth },
+        },
+      }),
+      prisma.classe.count({
+        where: {
+          enseignantId,
+          estSupprimee: false,
+        },
+      }),
+    ]);
 
     const quotaQuiz = activeSub?.offre?.quotaQuiz ?? 5;
     const isUnlimited = quotaQuiz === -1;
+    const quotaClasses = activeSub?.offre?.quotaClasses ?? 2;
+    const isClassesUnlimited = quotaClasses === -1;
 
     return {
       hasActiveSubscription: !!activeSub,
@@ -32,6 +42,8 @@ export class SubscriptionService {
       quotaQuiz: isUnlimited ? 'Illimité' : quotaQuiz,
       quizUtilisesCeMois: quizCreatedThisMonth,
       quotaAtteint: !isUnlimited && quizCreatedThisMonth >= quotaQuiz,
+      quotaClasses: isClassesUnlimited ? 'Illimité' : quotaClasses,
+      classesActives: activeClassesCount,
       modeSecuriseAutorise: activeSub?.offre?.modeSecuriseAutorise ?? false,
     };
   }

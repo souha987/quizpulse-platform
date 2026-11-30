@@ -19,13 +19,37 @@ export class AttemptService {
    * 2. Crée la tentative avec dateDebut = now
    * 3. OMET EXPLICITEMENT estCorrecte et explicationCorrection pour empêcher la triche
    */
-  async startQuiz(quizId: string, userId?: string, identifiantSession?: string) {
-    if (userId) {
+  async startQuiz(
+    quizId: string,
+    userId?: string,
+    identifiantSession?: string,
+    role?: string,
+    isPreview: boolean = false
+  ) {
+    if (userId && !isPreview) {
       await this.autoExpireStaleAttempts(userId);
     }
     const quiz = await quizRepository.findById(quizId);
     if (!quiz) {
       throw new AppError('Quiz introuvable', 404);
+    }
+
+    const isOwnerOrAdmin = (userId && quiz.enseignantId === userId) || role === 'ADMIN';
+    if (isPreview || isOwnerOrAdmin) {
+      if (!isOwnerOrAdmin && quiz.statut !== StatutQuiz.PUBLIE) {
+        throw new AppError('Ce quiz n\'est pas accessible pour le moment', 403);
+      }
+      const safeQuiz = await attemptRepository.getQuizForAttempt(quiz.id);
+      return {
+        tentativeId: 'preview',
+        previewMode: true,
+        identifiantSession: identifiantSession ?? 'preview',
+        dateDebut: new Date(),
+        dureeMinutes: quiz.dureeMinutes,
+        tempsRestantSecondes: quiz.dureeMinutes * 60,
+        modeExamenSecurise: false,
+        quiz: safeQuiz,
+      };
     }
 
     if (quiz.statut !== StatutQuiz.PUBLIE) {
@@ -47,9 +71,8 @@ export class AttemptService {
         if (!isInClass && !isTeacher) {
           throw new AppError('Vous n\'êtes pas inscrit dans la classe à laquelle ce quiz est assigné', 403);
         }
-      } else if (quiz.enseignantId !== userId) {
-        throw new AppError('Ce quiz est privé et réservé à son créateur', 403);
       }
+      // Si quiz privé sans classe assignée (classeId == null), l'accès est libre par code PIN / lien direct
     }
 
     // Règle d'examen strict : Si l'étudiant a déjà une tentative terminée ou annulée pour triche, interdiction de repasser
@@ -134,14 +157,134 @@ export class AttemptService {
    * 2. Notation stricte côté serveur avec les vraies réponses en base
    * 3. Renvoi de la note finale avec le corrigé complet et explications
    */
+  private evaluateQuizAnswers(questionsDb: any[], answers: UserSubmittedAnswer[]) {
+    let totalScore = 0.0;
+    let totalPointsPossible = 0.0;
+    const evaluatedResponses: {
+      questionId: string;
+      optionId?: string;
+      reponseTexte?: string;
+      estCorrecte: boolean;
+      pointsObtenus: number;
+    }[] = [];
+
+    for (const q of questionsDb) {
+      totalPointsPossible += q.points;
+      const userAns = answers.find((a) => a.questionId === q.id);
+
+      if (!userAns) {
+        evaluatedResponses.push({
+          questionId: q.id,
+          estCorrecte: false,
+          pointsObtenus: 0.0,
+        });
+        continue;
+      }
+
+      if (q.type === TypeQuestion.QCM_UNIQUE || q.type === TypeQuestion.VRAI_FAUX) {
+        const selectedOption = q.options.find((opt: any) => opt.id === userAns.optionId);
+        const estCorrect = selectedOption ? selectedOption.estCorrecte : false;
+        const points = estCorrect ? q.points : 0.0;
+        totalScore += points;
+
+        evaluatedResponses.push({
+          questionId: q.id,
+          optionId: userAns.optionId,
+          estCorrecte: estCorrect,
+          pointsObtenus: points,
+        });
+      } else if (q.type === TypeQuestion.QCM_MULTIPLE) {
+        const rawOptionIds = userAns.optionIds || (userAns.optionId ? [userAns.optionId] : []);
+        const submittedOptionIds = Array.from(new Set(rawOptionIds));
+        const correctOptions = q.options.filter((opt: any) => opt.estCorrecte).map((opt: any) => opt.id);
+
+        const allCorrectSelected =
+          submittedOptionIds.length === correctOptions.length &&
+          submittedOptionIds.every((id) => correctOptions.includes(id));
+
+        const points = allCorrectSelected ? q.points : 0.0;
+        totalScore += points;
+
+        evaluatedResponses.push({
+          questionId: q.id,
+          optionId: submittedOptionIds[0],
+          reponseTexte: JSON.stringify(submittedOptionIds),
+          estCorrecte: allCorrectSelected,
+          pointsObtenus: points,
+        });
+      }
+    }
+
+    totalScore = Math.round(totalScore * 100) / 100;
+    const corrigeComplet = questionsDb.map((q) => {
+      const evaluation = evaluatedResponses.find((r) => r.questionId === q.id);
+      let userOptionIds: string[] = [];
+      if (evaluation?.reponseTexte) {
+        try {
+          userOptionIds = JSON.parse(evaluation.reponseTexte);
+        } catch {
+          userOptionIds = evaluation.optionId ? [evaluation.optionId] : [];
+        }
+      } else if (evaluation?.optionId) {
+        userOptionIds = [evaluation.optionId];
+      }
+      return {
+        questionId: q.id,
+        enonce: q.enonce,
+        type: q.type,
+        pointsPossible: q.points,
+        pointsObtenus: evaluation?.pointsObtenus ?? 0,
+        estCorrecte: evaluation?.estCorrecte ?? false,
+        reponseUtilisateurOptionId: evaluation?.optionId,
+        reponseUtilisateurOptionIds: userOptionIds,
+        explicationCorrection: q.explicationCorrection,
+        options: q.options.map((opt: any) => ({
+          id: opt.id,
+          texte: opt.texte,
+          estCorrecte: opt.estCorrecte,
+        })),
+      };
+    });
+
+    return { totalScore, totalPointsPossible, evaluatedResponses, corrigeComplet };
+  }
+
   async submitAttempt(
     tentativeId: string,
     answers: UserSubmittedAnswer[],
     userId?: string,
     identifiantSession?: string,
     clientEstExpiree: boolean = false,
-    role?: string
+    role?: string,
+    previewQuizId?: string
   ) {
+    if (tentativeId === 'preview') {
+      if (!previewQuizId) {
+        throw new AppError('Identifiant de quiz manquant pour l\'aperçu', 400);
+      }
+      const quiz = await quizRepository.findById(previewQuizId);
+      if (!quiz) {
+        throw new AppError('Quiz introuvable', 404);
+      }
+      const { totalScore, totalPointsPossible, evaluatedResponses, corrigeComplet } =
+        this.evaluateQuizAnswers(quiz.questions, answers);
+      return {
+        tentativeId: 'preview',
+        previewMode: true,
+        statut: StatutTentative.TERMINEE,
+        estExpiree: false,
+        score: totalScore,
+        totalPointsPossible,
+        nbQuestionsCorrectes: evaluatedResponses.filter((r) => r.estCorrecte).length,
+        nbQuestionsTotal: quiz.questions.length,
+        pourcentage: totalPointsPossible > 0 ? Math.round((totalScore / totalPointsPossible) * 100) : 0,
+        noteSur20: totalPointsPossible > 0 ? Math.round((totalScore / totalPointsPossible) * 20 * 10) / 10 : 0,
+        dureeSecondes: 0,
+        nbAvertissementsTriche: 0,
+        corrige: corrigeComplet,
+      };
+    }
+
     const tentative = await attemptRepository.findById(tentativeId);
     if (!tentative) {
       throw new AppError('Tentative introuvable', 404);
@@ -186,71 +329,9 @@ export class AttemptService {
     const statutFinal: StatutTentative = estExpiree ? StatutTentative.EXPIREE : StatutTentative.TERMINEE;
 
     // Évaluation côté serveur
-    let totalScore = 0.0;
-    let totalPointsPossible = 0.0;
-    const evaluatedResponses: {
-      questionId: string;
-      optionId?: string;
-      reponseTexte?: string;
-      estCorrecte: boolean;
-      pointsObtenus: number;
-    }[] = [];
-
-    // Map des questions réelles avec leurs options et bonnes réponses
     const questionsDb = tentative.quiz.questions;
-
-    for (const q of questionsDb) {
-      totalPointsPossible += q.points;
-      const userAns = answers.find((a) => a.questionId === q.id);
-
-      if (!userAns) {
-        // Pas de réponse fournie pour cette question
-        evaluatedResponses.push({
-          questionId: q.id,
-          estCorrecte: false,
-          pointsObtenus: 0.0,
-        });
-        continue;
-      }
-
-      if (q.type === TypeQuestion.QCM_UNIQUE || q.type === TypeQuestion.VRAI_FAUX) {
-        const selectedOption = q.options.find((opt) => opt.id === userAns.optionId);
-        const estCorrect = selectedOption ? selectedOption.estCorrecte : false;
-        const points = estCorrect ? q.points : 0.0;
-        totalScore += points;
-
-        evaluatedResponses.push({
-          questionId: q.id,
-          optionId: userAns.optionId,
-          estCorrecte: estCorrect,
-          pointsObtenus: points,
-        });
-      } else if (q.type === TypeQuestion.QCM_MULTIPLE) {
-        // Pour choix multiples : déduplication des options soumises avant comparaison
-        const rawOptionIds = userAns.optionIds || (userAns.optionId ? [userAns.optionId] : []);
-        const submittedOptionIds = Array.from(new Set(rawOptionIds));
-        const correctOptions = q.options.filter((opt) => opt.estCorrecte).map((opt) => opt.id);
-
-        const allCorrectSelected =
-          submittedOptionIds.length === correctOptions.length &&
-          submittedOptionIds.every((id) => correctOptions.includes(id));
-
-        const points = allCorrectSelected ? q.points : 0.0;
-        totalScore += points;
-
-        // On enregistre la première option ou le tableau sous forme textuelle
-        evaluatedResponses.push({
-          questionId: q.id,
-          optionId: submittedOptionIds[0],
-          reponseTexte: JSON.stringify(submittedOptionIds),
-          estCorrecte: allCorrectSelected,
-          pointsObtenus: points,
-        });
-      }
-    }
-
-    // Arrondir le score à 2 décimales
-    totalScore = Math.round(totalScore * 100) / 100;
+    const { totalScore, totalPointsPossible, evaluatedResponses, corrigeComplet } =
+      this.evaluateQuizAnswers(questionsDb, answers);
 
     // Enregistrement final en base
     const savedAttempt = await attemptRepository.finishAttempt(tentative.id, {
@@ -259,28 +340,9 @@ export class AttemptService {
       reponses: evaluatedResponses,
     });
 
-    // Construction du corrigé complet avec explications
-    const corrigeComplet = questionsDb.map((q) => {
-      const evaluation = evaluatedResponses.find((r) => r.questionId === q.id);
-      return {
-        questionId: q.id,
-        enonce: q.enonce,
-        type: q.type,
-        pointsPossible: q.points,
-        pointsObtenus: evaluation?.pointsObtenus ?? 0,
-        estCorrecte: evaluation?.estCorrecte ?? false,
-        reponseUtilisateurOptionId: evaluation?.optionId,
-        explicationCorrection: q.explicationCorrection,
-        options: q.options.map((opt) => ({
-          id: opt.id,
-          texte: opt.texte,
-          estCorrecte: opt.estCorrecte,
-        })),
-      };
-    });
-
-    // Règle pédagogique : Ne jamais envoyer le corrigé ni les bonnes réponses aux étudiants
+    // Règle pédagogique : afficher le corrigé aux enseignants/admins ou sur les quiz publics d'entraînement libre
     const isTeacherOrAdmin = role === 'ENSEIGNANT' || role === 'ADMIN';
+    const isFreePublicPractice = tentative.quiz.estPublic && !tentative.quiz.modeExamenSecurise;
     const nbQuestionsTotal = questionsDb.length;
     const nbQuestionsCorrectes = evaluatedResponses.filter((r) => r.estCorrecte).length;
 
@@ -296,7 +358,7 @@ export class AttemptService {
       noteSur20: totalPointsPossible > 0 ? Math.round((totalScore / totalPointsPossible) * 20 * 10) / 10 : 0,
       dureeSecondes: Math.round(tempsEcouleMs / 1000),
       nbAvertissementsTriche: savedAttempt.nbAvertissementsTriche,
-      corrige: isTeacherOrAdmin ? corrigeComplet : [],
+      corrige: (isTeacherOrAdmin || isFreePublicPractice) ? corrigeComplet : [],
     };
   }
 
@@ -417,7 +479,26 @@ export class AttemptService {
 
   async getUserHistory(userId: string) {
     await this.autoExpireStaleAttempts(userId);
-    return attemptRepository.listByUser(userId);
+    const attempts = await attemptRepository.listByUser(userId);
+    return attempts.map((a: any) => {
+      const totalPointsPossible = (a.quiz?.questions || []).reduce(
+        (sum: number, q: { points: number }) => sum + (q.points || 0),
+        0
+      );
+      const isCheated = a.statut === StatutTentative.ANNULEE_TRICHE || a.nbAvertissementsTriche > 0;
+      const noteSur20 = isCheated
+        ? 0.0
+        : totalPointsPossible > 0
+          ? Math.round((a.score / totalPointsPossible) * 20 * 10) / 10
+          : 0.0;
+      return {
+        ...a,
+        totalPointsPossible,
+        noteSur20,
+        matiereNom: a.quiz?.categorie?.matiere?.nom ?? null,
+        estPublic: a.quiz?.estPublic ?? false,
+      };
+    });
   }
 
   async getAttemptReview(tentativeId: string, userId?: string, role?: string) {
@@ -435,8 +516,10 @@ export class AttemptService {
       throw new AppError('Le corrigé n\'est pas disponible tant que la tentative est en cours', 403);
     }
 
-    // Pour les étudiants : masquer systématiquement les bonnes réponses et explications
-    if (role === 'ETUDIANT' || (!role && role !== 'ADMIN' && tentative.quiz?.enseignantId !== userId)) {
+    const isFreePublicPractice = tentative.quiz?.estPublic && !tentative.quiz?.modeExamenSecurise;
+
+    // Pour les étudiants sur un examen/quiz de classe : masquer les bonnes réponses et explications
+    if (!isFreePublicPractice && (role === 'ETUDIANT' || (!role && role !== 'ADMIN' && tentative.quiz?.enseignantId !== userId))) {
       return {
         ...tentative,
         quiz: tentative.quiz

@@ -40,6 +40,8 @@ export class AnalyticsService {
     const totalPossiblePoints = quiz.questions.reduce((sum, q) => sum + q.points, 0);
     const sumScores = attempts.reduce((sum, a) => sum + a.score, 0);
     const scoreMoyen = Math.round((sumScores / totalTentatives) * 100) / 100;
+    const noteMoyenneSur20 =
+      totalPossiblePoints > 0 ? Math.round((scoreMoyen / totalPossiblePoints) * 20 * 10) / 10 : 0;
     const tauxReussiteGlobal =
       totalPossiblePoints > 0 ? Math.round((scoreMoyen / totalPossiblePoints) * 100) : 0;
 
@@ -107,6 +109,7 @@ export class AnalyticsService {
       modeExamenSecurise: quiz.modeExamenSecurise,
       totalTentatives,
       scoreMoyen,
+      noteMoyenneSur20,
       totalPossiblePoints,
       tauxReussiteGlobal,
       tauxEchecParQuestion: questionStats,

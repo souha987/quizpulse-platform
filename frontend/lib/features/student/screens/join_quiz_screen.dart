@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_error.dart';
@@ -16,13 +17,34 @@ class JoinQuizScreen extends StatefulWidget {
 
 class _JoinQuizScreenState extends State<JoinQuizScreen> {
   final TextEditingController _pinController = TextEditingController();
+  final FocusNode _keyboardFocusNode = FocusNode();
   bool _isLoading = false;
   String? _errorMessage;
 
   @override
   void dispose() {
+    _keyboardFocusNode.dispose();
     _pinController.dispose();
     super.dispose();
+  }
+
+  KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    final key = event.logicalKey;
+    if (key == LogicalKeyboardKey.backspace) {
+      _deleteDigit();
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.numpadEnter) {
+      if (_pinController.text.length == 6) _submitPin();
+      return KeyEventResult.handled;
+    }
+    final char = event.character;
+    if (char != null && RegExp(r'^[0-9]$').hasMatch(char)) {
+      _appendDigit(char);
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
   }
 
   void _appendDigit(String digit) {
@@ -91,7 +113,11 @@ class _JoinQuizScreenState extends State<JoinQuizScreen> {
           const SizedBox(width: 8),
         ],
       ),
-      body: Center(
+      body: Focus(
+        focusNode: _keyboardFocusNode,
+        autofocus: true,
+        onKeyEvent: _handleKeyEvent,
+        child: Center(
         child: SingleChildScrollView(
           child: ResponsiveContainer(
             maxWidth: 480,
@@ -143,46 +169,51 @@ class _JoinQuizScreenState extends State<JoinQuizScreen> {
                   ),
                   const SizedBox(height: 24),
 
-                  // Affichage des 6 cases PIN lumineuses
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(6, (index) {
-                      final hasValue = index < _pinController.text.length;
-                      final digit = hasValue ? _pinController.text[index] : '';
+                  // Affichage des 6 cases PIN lumineuses (responsive)
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final boxWidth = ((constraints.maxWidth - 48) / 6).clamp(38.0, 50.0);
+                      return Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: List.generate(6, (index) {
+                          final hasValue = index < _pinController.text.length;
+                          final digit = hasValue ? _pinController.text[index] : '';
 
-                      return AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        width: 50,
-                        height: 60,
-                        margin: const EdgeInsets.symmetric(horizontal: 4),
-                        decoration: BoxDecoration(
-                          color: hasValue ? const Color(0xFFEEF2FF) : Colors.white,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: hasValue ? const Color(0xFF2563EB) : const Color(0xFFCBD5E1),
-                            width: hasValue ? 2.5 : 1.5,
-                          ),
-                          boxShadow: hasValue
-                              ? [
-                                  BoxShadow(
-                                    color: const Color(0xFF2563EB).withOpacity(0.2),
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ]
-                              : null,
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          digit,
-                          style: const TextStyle(
-                            fontSize: 26,
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFF2563EB),
-                          ),
-                        ),
+                          return AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            width: boxWidth,
+                            height: 58,
+                            margin: const EdgeInsets.symmetric(horizontal: 3),
+                            decoration: BoxDecoration(
+                              color: hasValue ? const Color(0xFFEEF2FF) : Colors.white,
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: hasValue ? const Color(0xFF2563EB) : const Color(0xFFCBD5E1),
+                                width: hasValue ? 2.5 : 1.5,
+                              ),
+                              boxShadow: hasValue
+                                  ? [
+                                      BoxShadow(
+                                        color: const Color(0xFF2563EB).withOpacity(0.2),
+                                        blurRadius: 8,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ]
+                                  : null,
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              digit,
+                              style: const TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.w900,
+                                color: Color(0xFF2563EB),
+                              ),
+                            ),
+                          );
+                        }),
                       );
-                    }),
+                    },
                   ),
 
                   if (_errorMessage != null) ...[
@@ -273,6 +304,7 @@ class _JoinQuizScreenState extends State<JoinQuizScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 

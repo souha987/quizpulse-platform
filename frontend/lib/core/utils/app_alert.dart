@@ -225,7 +225,7 @@ class _TopAlertWidgetState extends State<_TopAlertWidget>
       child: Align(
         alignment: Alignment.topCenter,
         child: Padding(
-          padding: const EdgeInsets.only(top: 14, left: 16, right: 16),
+          padding: const EdgeInsets.only(top: 70, left: 16, right: 16),
           child: SlideTransition(
             position: _slideAnimation,
             child: FadeTransition(

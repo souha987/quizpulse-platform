@@ -65,114 +65,134 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
 
   void _showJoinClassDialog() {
     final codeCtrl = TextEditingController();
+    String? errorMsg;
+    bool isSubmitting = false;
+
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Row(
-          children: [
-            Icon(Icons.school_outlined, color: Color(0xFF1E40AF), size: 22),
-            SizedBox(width: 8),
-            Text(
-              'Rejoindre une classe',
-              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17, color: Color(0xFF0F172A)),
-            ),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Scannez le QR Code de votre classe ou saisissez le code d\'accès fourni par votre enseignant.',
-              style: TextStyle(fontSize: 13, color: Color(0xFF64748B), height: 1.35),
-            ),
-            const SizedBox(height: 16),
-
-            // Option 1 : Scanner QR Code
-            OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFF1E40AF),
-                side: const BorderSide(color: Color(0xFFBFDBFE), width: 1.2),
-                backgroundColor: const Color(0xFFEFF6FF),
-                minimumSize: const Size(double.infinity, 44),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: const Row(
+            children: [
+              Icon(Icons.school_outlined, color: Color(0xFF1E40AF), size: 22),
+              SizedBox(width: 8),
+              Text(
+                'Rejoindre une classe',
+                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17, color: Color(0xFF0F172A)),
               ),
-              onPressed: () {
-                Navigator.pop(ctx);
-                context.push('/student/scan?mode=class');
-              },
-              icon: const Icon(Icons.qr_code_scanner, size: 20),
-              label: const Text(
-                'Scanner le QR Code de la classe',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Scannez le QR Code de votre classe ou saisissez le code d\'accès fourni par votre enseignant.',
+                style: TextStyle(fontSize: 13, color: Color(0xFF64748B), height: 1.35),
               ),
-            ),
+              const SizedBox(height: 16),
 
-            const SizedBox(height: 14),
-            const Row(
-              children: [
-                Expanded(child: Divider(color: Color(0xFFE2E8F0))),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 10),
-                  child: Text('OU PAR CODE MANUEL', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: Color(0xFF94A3B8))),
+              // Option 1 : Scanner QR Code
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: const Color(0xFF1E40AF),
+                  side: const BorderSide(color: Color(0xFFBFDBFE), width: 1.2),
+                  backgroundColor: const Color(0xFFEFF6FF),
+                  minimumSize: const Size(double.infinity, 44),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 ),
-                Expanded(child: Divider(color: Color(0xFFE2E8F0))),
-              ],
-            ),
-            const SizedBox(height: 14),
-
-            // Option 2 : Code manuel
-            TextField(
-              controller: codeCtrl,
-              textCapitalization: TextCapitalization.characters,
-              maxLength: 6,
-              style: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: 2, fontSize: 14),
-              decoration: InputDecoration(
-                hintText: 'Ex: MATH24',
-                hintStyle: const TextStyle(letterSpacing: 0, fontSize: 13, color: Color(0xFFA1A1AA)),
-                prefixIcon: const Icon(Icons.vpn_key_outlined, size: 18, color: Color(0xFF1E40AF)),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
-                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  context.push('/student/scan?mode=class');
+                },
+                icon: const Icon(Icons.qr_code_scanner, size: 20),
+                label: const Text(
+                  'Scanner le QR Code de la classe',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                ),
               ),
+
+              const SizedBox(height: 14),
+              const Row(
+                children: [
+                  Expanded(child: Divider(color: Color(0xFFE2E8F0))),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 10),
+                    child: Text('OU PAR CODE MANUEL', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: Color(0xFF94A3B8))),
+                  ),
+                  Expanded(child: Divider(color: Color(0xFFE2E8F0))),
+                ],
+              ),
+              const SizedBox(height: 14),
+
+              // Option 2 : Code manuel
+              TextField(
+                controller: codeCtrl,
+                textCapitalization: TextCapitalization.characters,
+                maxLength: 6,
+                onChanged: (_) {
+                  if (errorMsg != null) setDialogState(() => errorMsg = null);
+                },
+                style: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: 2, fontSize: 14),
+                decoration: InputDecoration(
+                  hintText: 'Ex: MATH24',
+                  hintStyle: const TextStyle(letterSpacing: 0, fontSize: 13, color: Color(0xFFA1A1AA)),
+                  errorText: errorMsg,
+                  prefixIcon: const Icon(Icons.vpn_key_outlined, size: 18, color: Color(0xFF1E40AF)),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
+                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Annuler', style: TextStyle(color: Color(0xFF64748B), fontWeight: FontWeight.w600)),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF1E40AF),
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                elevation: 0,
+              ),
+              onPressed: isSubmitting
+                  ? null
+                  : () async {
+                      final trimmed = codeCtrl.text.trim().toUpperCase();
+                      if (trimmed.length < 4) {
+                        setDialogState(() => errorMsg = 'Veuillez saisir un code classe valide (4 à 6 caractères).');
+                        return;
+                      }
+                      setDialogState(() {
+                        isSubmitting = true;
+                        errorMsg = null;
+                      });
+                      try {
+                        await apiClient.post('/classes/join', data: {'codeClasse': trimmed});
+                        if (mounted) {
+                          Navigator.pop(ctx);
+                          AppAlert.success(context, 'Classe rejointe avec succès !');
+                          _loadDashboardData();
+                        }
+                      } catch (e) {
+                        setDialogState(() {
+                          isSubmitting = false;
+                          errorMsg = getErrorMessage(e, 'Impossible de rejoindre la classe');
+                        });
+                      }
+                    },
+              child: isSubmitting
+                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  : const Text('Valider le code', style: TextStyle(fontWeight: FontWeight.w700)),
             ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Annuler', style: TextStyle(color: Color(0xFF64748B), fontWeight: FontWeight.w600)),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF1E40AF),
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-              elevation: 0,
-            ),
-            onPressed: () async {
-              if (codeCtrl.text.trim().length < 4) return;
-              try {
-                await apiClient.post('/classes/join', data: {
-                  'codeClasse': codeCtrl.text.trim().toUpperCase(),
-                });
-                if (mounted) {
-                  Navigator.pop(ctx);
-                  AppAlert.success(context, 'Classe rejointe avec succès ! 🎉');
-                  _loadDashboardData();
-                }
-              } catch (e) {
-                if (mounted) {
-                  AppAlert.error(context, getErrorMessage(e, 'Impossible de rejoindre la classe'));
-                }
-              }
-            },
-            child: const Text('Valider le code', style: TextStyle(fontWeight: FontWeight.w700)),
-          ),
-        ],
       ),
     );
   }
@@ -182,17 +202,17 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
     final user = ref.watch(authProvider).user;
     final firstName = user?.prenom ?? 'Élève';
 
-    // Calcul du score moyen
+    // Calcul du score moyen sur 20 (uniquement sur les tentatives terminées)
+    final finishedAttempts = _recentAttempts
+        .where((a) => a.statut == 'TERMINEE' || a.statut == 'EXPIREE' || a.statut == 'ANNULEE_TRICHE')
+        .toList();
     double avgScore = 0.0;
-    if (_recentAttempts.isNotEmpty) {
-      final valid = _recentAttempts.where((a) => a.score != null).toList();
-      if (valid.isNotEmpty) {
-        final sum = valid.fold<double>(0.0, (acc, item) => acc + item.score!);
-        avgScore = (sum / valid.length);
-      }
+    if (finishedAttempts.isNotEmpty) {
+      final sum = finishedAttempts.fold<double>(0.0, (acc, item) => acc + item.noteSur20);
+      avgScore = (sum / finishedAttempts.length);
     }
 
-    final completedAttempts = _recentAttempts.where((a) => a.statut == 'TERMINEE' || a.statut == 'EXPIREE').length;
+    final completedAttempts = finishedAttempts.length;
     final participationRate = _recentAttempts.isNotEmpty
         ? '${((completedAttempts / _recentAttempts.length) * 100).round()}%'
         : '0%';
@@ -292,6 +312,20 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
                                   fontSize: 12.5,
                                   color: Color(0xFF1E40AF),
                                 ),
+                              ),
+                            ),
+                            OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: Colors.white,
+                                side: const BorderSide(color: Colors.white70),
+                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                              ),
+                              onPressed: () => context.push('/student/join'),
+                              icon: const Icon(Icons.pin_outlined, size: 16, color: Colors.white),
+                              label: const Text(
+                                'Rejoindre par PIN',
+                                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: Colors.white),
                               ),
                             ),
                           ],
@@ -510,11 +544,10 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
               separatorBuilder: (_, __) => const Divider(height: 1, color: Color(0xFFF1F5F9)),
               itemBuilder: (context, index) {
                 final att = _recentAttempts[index];
-                final quizTitle = att.quizTitre ?? 'Évaluation';
-                final score = att.score;
+                final quizTitle = att.quizTitre;
+                final note20 = att.noteSur20;
                 final dateStr = DateFormat('dd/MM/yyyy HH:mm').format(att.dateDebut);
                 final isEnCours = att.statut == 'EN_COURS';
-                final isExpiree = att.statut == 'EXPIREE';
 
                 final isCheated = att.statut == 'ANNULEE_TRICHE';
 
@@ -558,24 +591,32 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                         decoration: BoxDecoration(
-                          color: isCheated
-                              ? const Color(0xFFFEF2F2)
-                              : (score >= 10 ? const Color(0xFFEFF6FF) : const Color(0xFFF8FAFC)),
+                          color: isEnCours
+                              ? const Color(0xFFFEF3C7)
+                              : (isCheated
+                                  ? const Color(0xFFFEF2F2)
+                                  : (note20 >= 10 ? const Color(0xFFEFF6FF) : const Color(0xFFF8FAFC))),
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(
-                            color: isCheated
-                                ? const Color(0xFFFECACA)
-                                : (score >= 10 ? const Color(0xFFBFDBFE) : const Color(0xFFE2E8F0)),
+                            color: isEnCours
+                                ? const Color(0xFFFDE68A)
+                                : (isCheated
+                                    ? const Color(0xFFFECACA)
+                                    : (note20 >= 10 ? const Color(0xFFBFDBFE) : const Color(0xFFE2E8F0))),
                           ),
                         ),
                         child: Text(
-                          isCheated ? 'Fraude • 0.0/20' : '${score.toStringAsFixed(1)} / 20',
+                          isEnCours
+                              ? 'En cours'
+                              : (isCheated ? 'Fraude • 0.0/20' : '${note20.toStringAsFixed(1)} / 20'),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: isCheated
-                                ? const Color(0xFFDC2626)
-                                : (score >= 10 ? const Color(0xFF1D4ED8) : const Color(0xFF475569)),
+                            color: isEnCours
+                                ? const Color(0xFFB45309)
+                                : (isCheated
+                                    ? const Color(0xFFDC2626)
+                                    : (note20 >= 10 ? const Color(0xFF1D4ED8) : const Color(0xFF475569))),
                           ),
                         ),
                       ),

@@ -261,6 +261,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     final totalUsers = _metrics?['totalUsers'] ?? 0;
     final totalStudents = _metrics?['totalStudents'] ?? 0;
     final totalTeachers = _metrics?['totalTeachers'] ?? 0;
+    final totalAdmins = _metrics?['totalAdmins'] ?? 0;
     final totalQuizzes = _metrics?['totalQuizzes'] ?? 0;
     final totalAttempts = _metrics?['totalAttempts'] ?? 0;
     final totalRevenue = _metrics?['totalRevenue'] ?? 0.0;
@@ -275,28 +276,28 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
           runSpacing: 12,
           children: [
             _buildStatCard(
-              width: cardWidth.clamp(160.0, 360.0),
+              width: cardWidth.clamp(160.0, 600.0),
               icon: Icons.people_alt_outlined,
               title: 'Utilisateurs',
               value: '$totalUsers',
-              subtitle: '$totalStudents élèves • $totalTeachers profs',
+              subtitle: '$totalStudents élèves • $totalTeachers profs • $totalAdmins admin${totalAdmins > 1 ? 's' : ''}',
             ),
             _buildStatCard(
-              width: cardWidth.clamp(160.0, 360.0),
+              width: cardWidth.clamp(160.0, 600.0),
               icon: Icons.quiz_outlined,
               title: 'Quiz Créés',
               value: '$totalQuizzes',
               subtitle: 'Catalogues d\'évaluations',
             ),
             _buildStatCard(
-              width: cardWidth.clamp(160.0, 360.0),
+              width: cardWidth.clamp(160.0, 600.0),
               icon: Icons.assignment_turned_in_outlined,
               title: 'Copies Rendues',
               value: '$totalAttempts',
               subtitle: 'Tentatives enregistrées',
             ),
             _buildStatCard(
-              width: cardWidth.clamp(160.0, 360.0),
+              width: cardWidth.clamp(160.0, 600.0),
               icon: Icons.account_balance_wallet_rounded,
               title: 'Revenus Stripe',
               value: '$totalRevenue DT',

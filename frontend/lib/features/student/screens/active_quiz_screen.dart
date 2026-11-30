@@ -199,7 +199,7 @@ class _ActiveQuizScreenState extends ConsumerState<ActiveQuizScreen>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text('Êtes-vous sûr de vouloir rendre votre copie maintenant ?'),
-            if (unanswered > 0) ...[
+            if (unanswered > 0 || state.bookmarkedQuestionIds.isNotEmpty) ...[
               const SizedBox(height: 10),
               Container(
                 padding: const EdgeInsets.all(10),
@@ -213,7 +213,11 @@ class _ActiveQuizScreenState extends ConsumerState<ActiveQuizScreen>
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Attention : il reste $unanswered question(s) sans réponse.',
+                        [
+                          if (unanswered > 0) '$unanswered question(s) sans réponse',
+                          if (state.bookmarkedQuestionIds.isNotEmpty)
+                            '${state.bookmarkedQuestionIds.length} question(s) épinglée(s)',
+                        ].join(' • '),
                         style: const TextStyle(
                           color: Color(0xFFB45309),
                           fontWeight: FontWeight.bold,
@@ -915,14 +919,16 @@ class _ActiveQuizScreenState extends ConsumerState<ActiveQuizScreen>
                             color: const Color(0xFFF1F5F9),
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: const Row(
+                          child: Row(
                             children: [
-                              Icon(Icons.keyboard, size: 16, color: Color(0xFF475569)),
-                              SizedBox(width: 8),
+                              const Icon(Icons.keyboard, size: 16, color: Color(0xFF475569)),
+                              const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  'Touches : [A, B, C, D] pour répondre • [← / →] pour naviguer • [P] pour épingler',
-                                  style: TextStyle(
+                                  currentQ.options.length <= 2
+                                      ? 'Touches : [A, B] pour répondre • [← / →] pour naviguer • [P] pour épingler'
+                                      : 'Touches : [A, B, C, D] pour répondre • [← / →] pour naviguer • [P] pour épingler',
+                                  style: const TextStyle(
                                     color: Color(0xFF334155),
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w600,
@@ -964,7 +970,7 @@ class _ActiveQuizScreenState extends ConsumerState<ActiveQuizScreen>
                         onPressed: attemptState.currentQuestionIndex > 0
                             ? () => ref.read(quizAttemptProvider.notifier).previousQuestion()
                             : null,
-                        child: const Text('Précédent (←)', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
+                        child: const Text('Précédent', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
                       ),
                       const Spacer(),
                       if (attemptState.currentQuestionIndex < attemptState.questions.length - 1)
@@ -977,7 +983,7 @@ class _ActiveQuizScreenState extends ConsumerState<ActiveQuizScreen>
                           borderRadius: 10,
                           onPressed: () =>
                               ref.read(quizAttemptProvider.notifier).nextQuestion(),
-                          child: const Text('Suivant (→)', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
+                          child: const Text('Suivant', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
                         )
                       else
                         Pulse3DButton(

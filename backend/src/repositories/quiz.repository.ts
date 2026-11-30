@@ -56,17 +56,29 @@ export class QuizRepository {
     const skip = query?.skip ?? 0;
     const take = query?.take ?? 20;
 
+    const andConditions: any[] = [
+      {
+        OR: [
+          { classeId: null },
+          { classe: { estSupprimee: false } },
+        ],
+      },
+    ];
+
+    if (query?.search) {
+      andConditions.push({
+        OR: [
+          { titre: { contains: query.search, mode: 'insensitive' } },
+          { description: { contains: query.search, mode: 'insensitive' } },
+        ],
+      });
+    }
+
     const where: any = {
       estPublic: true,
       statut: 'PUBLIE',
+      AND: andConditions,
     };
-
-    if (query?.search) {
-      where.OR = [
-        { titre: { contains: query.search, mode: 'insensitive' } },
-        { description: { contains: query.search, mode: 'insensitive' } },
-      ];
-    }
 
     if (query?.matiereId) {
       where.categorie = {

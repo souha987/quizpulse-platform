@@ -104,6 +104,37 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: '/',
     refreshListenable: notifier,
     redirect: notifier.redirect,
+    errorBuilder: (context, state) => Scaffold(
+      backgroundColor: const Color(0xFFF8FAFC),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.explore_off_rounded, size: 56, color: Color(0xFF94A3B8)),
+              const SizedBox(height: 16),
+              const Text(
+                'Page introuvable',
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'La page demandée n\'existe pas ou a été déplacée.',
+                style: TextStyle(color: Color(0xFF64748B), fontSize: 14),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 20),
+              ElevatedButton.icon(
+                onPressed: () => context.go('/'),
+                icon: const Icon(Icons.home_rounded),
+                label: const Text('Retour à l\'accueil'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
     routes: [
       // Visiteur
       GoRoute(

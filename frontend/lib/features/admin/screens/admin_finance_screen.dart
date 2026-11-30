@@ -395,13 +395,13 @@ class _AdminFinanceScreenState extends State<AdminFinanceScreen> {
               subtitle: 'Paiements validés',
             ),
             _buildStatCard(
-              width: cardWidth.clamp(170.0, 360.0),
+              width: cardWidth.clamp(170.0, 600.0),
               bg: const Color(0xFFF3FBE8),
               border: const Color(0xFFDEF7B8),
               icon: Icons.star_rounded,
               iconColor: const Color(0xFF65A30D),
               title: 'Abonnement Pro',
-              value: '9.99 DT / m',
+              value: '19.99 DT',
               subtitle: 'Tarif officiel enseignant',
             ),
             _buildStatCard(

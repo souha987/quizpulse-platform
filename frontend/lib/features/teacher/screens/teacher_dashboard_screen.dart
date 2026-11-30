@@ -117,7 +117,7 @@ class _TeacherDashboardScreenState extends ConsumerState<TeacherDashboardScreen>
               textBaseline: TextBaseline.alphabetic,
               children: [
                 Text(
-                  'Bonjour, Prof. $profName',
+                  'Bonjour, $profName',
                   style: const TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.w900,

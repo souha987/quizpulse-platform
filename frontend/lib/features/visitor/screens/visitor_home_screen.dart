@@ -214,11 +214,11 @@ class _VisitorHomeScreenState extends ConsumerState<VisitorHomeScreen> {
                   onPressed: () {
                     final roleStr = authState.role.toServerString();
                     if (roleStr == 'ENSEIGNANT') {
-                      context.push('/teacher');
+                      context.go('/teacher');
                     } else if (roleStr == 'ADMIN') {
-                      context.push('/admin');
+                      context.go('/admin');
                     } else {
-                      context.push('/student');
+                      context.go('/student');
                     }
                   },
                   padding: EdgeInsets.symmetric(

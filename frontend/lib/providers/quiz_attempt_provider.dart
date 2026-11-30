@@ -94,20 +94,25 @@ class QuizAttemptNotifier extends StateNotifier<QuizAttemptState> {
   }
 
   Future<bool> startQuiz(String quizId) async {
-    state = state.copyWith(isLoading: true, errorMessage: null);
+    _countdownTimer?.cancel();
+    state = QuizAttemptState(isLoading: true);
     try {
       // Reprendre la session précédente si disponible pour éviter une nouvelle tentative au rafraîchissement
       final activeAttempt = await LocalStorage.getActiveQuizAttempt(quizId);
       final prevSessionId = activeAttempt?['identifiantSession'] as String?;
 
+      final queryParams = <String, dynamic>{};
+      if (prevSessionId != null) queryParams['sessionId'] = prevSessionId;
+
       final response = await apiClient.get(
         '/quiz/$quizId/start',
-        queryParameters: prevSessionId != null ? {'sessionId': prevSessionId} : null,
+        queryParameters: queryParams.isNotEmpty ? queryParams : null,
         options: prevSessionId != null ? Options(headers: {'x-session-id': prevSessionId}) : null,
       );
       final data = response.data;
 
       final attemptId = data['tentativeId'];
+      final isPreviewMode = data['previewMode'] == true || attemptId == 'preview';
       final identifiantSession = data['identifiantSession'] as String?;
       final serverRemainingSeconds = data['tempsRestantSecondes'] as int?;
       final quizData = data['quiz'];
@@ -118,11 +123,13 @@ class QuizAttemptNotifier extends StateNotifier<QuizAttemptState> {
 
       final totalSeconds = (quiz.dureeMinutes) * 60;
 
-      // Sauvegarder la tentative active pour ce quizId
-      await LocalStorage.saveActiveQuizAttempt(quizId, attemptId, identifiantSession);
+      // Sauvegarder la tentative active pour ce quizId (sauf en mode aperçu enseignant)
+      if (!isPreviewMode) {
+        await LocalStorage.saveActiveQuizAttempt(quizId, attemptId, identifiantSession);
+      }
 
       // Vérifier s'il y a une sauvegarde locale antérieure
-      final savedProgress = await LocalStorage.getAttemptProgress(attemptId);
+      final savedProgress = isPreviewMode ? null : await LocalStorage.getAttemptProgress(attemptId);
       int startIndex = 0;
       Map<String, dynamic> initialAnswers = {};
       int secondsRemaining = serverRemainingSeconds ?? totalSeconds;
@@ -270,6 +277,7 @@ class QuizAttemptNotifier extends StateNotifier<QuizAttemptState> {
       final payload = <String, dynamic>{
         'reponses': answersList,
         'estExpiree': isAutoExpired || state.remainingSeconds <= 0,
+        if (state.attemptId == 'preview' && state.quiz?.id != null) 'quizId': state.quiz!.id,
       };
 
       if (state.identifiantSession != null && state.identifiantSession!.isNotEmpty) {
