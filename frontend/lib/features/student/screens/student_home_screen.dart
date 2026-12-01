@@ -314,12 +314,14 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
                                 ),
                               ),
                             ), 
-                            OutlinedButton.icon(      
+                            OutlinedButton.icon(
                               style: OutlinedButton.styleFrom(
-                                foregroundColor: Colors.white,
-                                side: const BorderSide(color: Colors.white70),
+                                foregroundColor: const Color(0xFF1E40AF),
+                                backgroundColor: Colors.white,
+                                side: const BorderSide(color: Colors.white),
                                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                                elevation: 0,
                               ),
                               onPressed: () => context.push('/student/join'),
                               icon: const Icon(Icons.pin_outlined, size: 16, color: Color(0xFF1E40AF)),
