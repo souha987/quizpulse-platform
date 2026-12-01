@@ -322,7 +322,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                               ),
                               onPressed: () => context.push('/student/join'),
-                              icon: const Icon(Icons.pin_outlined, size: 16, color: Colors.white),
+                              icon: const Icon(Icons.pin_outlined, size: 16, color: Color(0xFF1E40AF)),
                               label: const Text(
                                 'Rejoindre par PIN',
                                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: Colors.white),
