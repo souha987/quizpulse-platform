@@ -111,6 +111,7 @@ npm run dev
 
 ### 2. Frontend (Flutter Web & Mobile)
 
+#### Version Web
 ```bash
 cd frontend
 
@@ -125,6 +126,19 @@ flutter build web --no-tree-shake-icons
 
 # Lancer en mode développement sur Chrome :
 flutter run -d chrome
+```
+
+#### Version Mobile (Android APK)
+- **Téléchargement direct (prêt à installer)** : [quizpulse-mobile.apk](./releases/quizpulse-mobile.apk) *(~72 Mo — installation directe sur Android sans rien configurer)*
+- **Compiler ou lancer depuis les sources** :
+```bash
+cd frontend
+
+# Lancer sur un appareil Android connecté ou un émulateur :
+flutter run
+
+# Générer le fichier APK de release :
+flutter build apk --release
 ```
 
 ---
