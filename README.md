@@ -143,6 +143,14 @@ flutter build apk --release
 
 ---
 
+## 🎥 Démonstration Vidéo
+
+Découvrez l'exécution complète de l'application (Vitrine Visiteur & Quiz Démo en direct, Tarifs, Espace Étudiant, Espace Enseignant & Analytiques, Espace Admin & Finances) :
+
+- 🎬 **[Télécharger / Voir la vidéo de démonstration complète (`docs/demo.webm`)](./docs/demo.webm)** *(~18,7 Mo)*
+
+---
+
 ## 📋 Plan de Développement
 
 Le suivi des étapes est documenté et coché dans le fichier [PLAN.md](file:///c:/Users/barou/OneDrive/Desktop/quiz-platform/PLAN.md).
