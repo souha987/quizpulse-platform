@@ -147,7 +147,9 @@ flutter build apk --release
 
 Découvrez l'exécution complète de l'application (Vitrine Visiteur & Quiz Démo en direct, Tarifs, Espace Étudiant, Espace Enseignant & Analytiques, Espace Admin & Finances) :
 
-- 🎬 **[Télécharger / Voir la vidéo de démonstration complète (`docs/demo.webm`)](./docs/demo.webm)** *(~18,7 Mo)*
+https://github.com/user-attachments/assets/29cf611b-bc02-409c-bb3c-5a6097fbe09b
+
+- 🎬 **[Télécharger la vidéo de démonstration (`docs/demo.mp4`)](./docs/demo.mp4)** *(~2,8 Mo — H.264 720p)*
 
 ---
 
