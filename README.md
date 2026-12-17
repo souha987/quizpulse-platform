@@ -145,11 +145,11 @@ flutter build apk --release
 
 ## 🎥 Démonstration Vidéo
 
-Découvrez l'exécution complète de l'application (Vitrine Visiteur & Quiz Démo en direct, Tarifs, Espace Étudiant, Espace Enseignant & Analytiques, Espace Admin & Finances) :
+Découvrez l'exécution complète de l'application (Vitrine & Tarifs, Espace Étudiant & Examen Sécurisé anti-triche, Espace Enseignant Pro : Création de Quiz, QR Code / PIN, Analytiques, Espace Admin) :
 
-https://github.com/user-attachments/assets/29cf611b-bc02-409c-bb3c-5a6097fbe09b
+https://github.com/user-attachments/assets/56ec7c41-ee6f-490b-b90e-4400fed1ea7e
 
-- 🎬 **[Télécharger la vidéo de démonstration (`docs/demo.mp4`)](./docs/demo.mp4)** *(~2,8 Mo — H.264 720p)*
+- 🎬 **[Télécharger la vidéo de démonstration (`docs/demo.mp4`)](./docs/demo.mp4)** *(~2,4 Mo — H.264 720p)*
 
 ---
 
