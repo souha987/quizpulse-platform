@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_error.dart';
 import '../../../core/utils/app_alert.dart';
@@ -53,7 +52,7 @@ class _TeacherSubscriptionScreenState extends ConsumerState<TeacherSubscriptionS
   Future<void> _upgradeToPro(String planId) async {
     setState(() => _isUpgrading = true);
     try {
-      final res = await apiClient.post('/subscriptions/checkout', data: {
+      await apiClient.post('/subscriptions/checkout', data: {
         'offreId': planId,
       });
 
@@ -184,7 +183,7 @@ class _TeacherSubscriptionScreenState extends ConsumerState<TeacherSubscriptionS
                               width: 50,
                               height: 50,
                               decoration: BoxDecoration(
-                                color: isUnlimited ? Colors.white.withOpacity(0.18) : Colors.white,
+                                color: isUnlimited ? Colors.white.withValues(alpha: 0.18) : Colors.white,
                                 borderRadius: BorderRadius.circular(14),
                               ),
                               child: Icon(
@@ -253,7 +252,7 @@ class _TeacherSubscriptionScreenState extends ConsumerState<TeacherSubscriptionS
                     ),
 
                     const SizedBox(height: 24),
-                    Divider(color: isUnlimited ? Colors.white.withOpacity(0.18) : const Color(0xFFDBEAFE)),
+                    Divider(color: isUnlimited ? Colors.white.withValues(alpha: 0.18) : const Color(0xFFDBEAFE)),
                     const SizedBox(height: 18),
 
                     // Indicateur de Quota de Création de Quiz
@@ -288,7 +287,7 @@ class _TeacherSubscriptionScreenState extends ConsumerState<TeacherSubscriptionS
                       child: LinearProgressIndicator(
                         value: isUnlimited ? 1.0 : progress,
                         minHeight: 10,
-                        backgroundColor: isUnlimited ? Colors.white.withOpacity(0.2) : const Color(0xFFDBEAFE),
+                        backgroundColor: isUnlimited ? Colors.white.withValues(alpha: 0.2) : const Color(0xFFDBEAFE),
                         valueColor: AlwaysStoppedAnimation<Color>(
                           isUnlimited
                               ? const Color(0xFF10B981)
@@ -533,7 +532,7 @@ class _TeacherSubscriptionScreenState extends ConsumerState<TeacherSubscriptionS
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: badgeColor.withOpacity(0.1),
+              color: badgeColor.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(

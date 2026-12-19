@@ -1,9 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'pulse_3d_button.dart';
 import 'count_up_text.dart';
-import 'fade_slide_in.dart';
-import 'loading_skeleton.dart';
 export 'fade_slide_in.dart';
 export 'loading_skeleton.dart';
 export 'count_up_text.dart';
@@ -424,7 +420,7 @@ class EdTechHeroBanner extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.18),
+                    color: Colors.white.withValues(alpha: 0.18),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(

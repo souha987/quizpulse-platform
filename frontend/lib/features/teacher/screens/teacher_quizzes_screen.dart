@@ -8,10 +8,7 @@ import '../../../core/utils/app_alert.dart';
 import '../../../models/quiz_model.dart';
 import '../../../shared/widgets/edutech_dashboard_layout.dart';
 import '../../../shared/widgets/pulse_3d_button.dart';
-import '../../../shared/widgets/edu_mascot.dart';
 import '../../../shared/widgets/edutech_widgets.dart';
-import '../../../shared/widgets/loading_skeleton.dart';
-import '../../../shared/widgets/fade_slide_in.dart';
 import 'share_modal.dart';
 
 class TeacherQuizzesScreen extends ConsumerStatefulWidget {
@@ -238,7 +235,7 @@ class _TeacherQuizzesScreenState extends ConsumerState<TeacherQuizzesScreen> {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: isUnlimited ? Colors.white.withOpacity(0.18) : Colors.white,
+                      color: isUnlimited ? Colors.white.withValues(alpha: 0.18) : Colors.white,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
@@ -397,7 +394,7 @@ class _TeacherQuizzesScreenState extends ConsumerState<TeacherQuizzesScreen> {
         border: Border.all(color: const Color(0xFFE2E8F0)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.02),
+            color: Colors.black.withValues(alpha: 0.02),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -422,7 +419,7 @@ class _TeacherQuizzesScreenState extends ConsumerState<TeacherQuizzesScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
-                            color: accentColor.withOpacity(0.12),
+                            color: accentColor.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
@@ -466,7 +463,7 @@ class _TeacherQuizzesScreenState extends ConsumerState<TeacherQuizzesScreen> {
                           decoration: BoxDecoration(
                             color: statusBg,
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: statusColor.withOpacity(0.35)),
+                            border: Border.all(color: statusColor.withValues(alpha: 0.35)),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,

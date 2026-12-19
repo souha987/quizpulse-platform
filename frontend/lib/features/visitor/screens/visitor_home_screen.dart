@@ -3,16 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/network/api_client.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_alert.dart';
 import '../../../models/quiz_model.dart';
 import '../../../providers/auth_provider.dart';
-import '../../../shared/widgets/loading_skeleton.dart';
 import '../../../shared/widgets/pulse_3d_button.dart';
 import '../../../shared/widgets/quiz_pulse_logo.dart';
 import '../../../shared/widgets/responsive_container.dart';
 import '../../../shared/widgets/edutech_widgets.dart';
-import '../../../shared/widgets/edu_mascot.dart';
 import '../widgets/hero_interactive_quiz_card.dart';
 
 class VisitorHomeScreen extends ConsumerStatefulWidget {
@@ -124,7 +121,7 @@ class _VisitorHomeScreenState extends ConsumerState<VisitorHomeScreen> {
             boxShadow: _isScrolled
                 ? [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.04),
+                      color: Colors.black.withValues(alpha: 0.04),
                       blurRadius: 10,
                       offset: const Offset(0, 2),
                     ),
@@ -260,7 +257,7 @@ class _VisitorHomeScreenState extends ConsumerState<VisitorHomeScreen> {
                 // Overlay bleu identique à la page login (0xFF1E3A8A avec 50% d'opacité)
                 Positioned.fill(
                   child: Container(
-                    color: const Color(0xFF1E3A8A).withOpacity(0.50),
+                    color: const Color(0xFF1E3A8A).withValues(alpha: 0.50),
                   ),
                 ),
                 // Gradient subtil pour parfaire la lisibilité du texte
@@ -271,9 +268,9 @@ class _VisitorHomeScreenState extends ConsumerState<VisitorHomeScreen> {
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          const Color(0xFF0F172A).withOpacity(0.35),
-                          const Color(0xFF1E3A8A).withOpacity(0.20),
-                          const Color(0xFF0F172A).withOpacity(0.50),
+                          const Color(0xFF0F172A).withValues(alpha: 0.35),
+                          const Color(0xFF1E3A8A).withValues(alpha: 0.20),
+                          const Color(0xFF0F172A).withValues(alpha: 0.50),
                         ],
                       ),
                     ),
@@ -304,9 +301,9 @@ class _VisitorHomeScreenState extends ConsumerState<VisitorHomeScreen> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.18),
+                                color: Colors.white.withValues(alpha: 0.18),
                                 borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: Colors.white.withOpacity(0.35)),
+                                border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
                               ),
                               child: Wrap(
                                 crossAxisAlignment: WrapCrossAlignment.center,
@@ -878,7 +875,7 @@ class _VisitorHomeScreenState extends ConsumerState<VisitorHomeScreen> {
                       borderRadius: BorderRadius.circular(28),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF2563EB).withOpacity(0.28),
+                          color: const Color(0xFF2563EB).withValues(alpha: 0.28),
                           blurRadius: 30,
                           offset: const Offset(0, 12),
                         ),
@@ -900,7 +897,7 @@ class _VisitorHomeScreenState extends ConsumerState<VisitorHomeScreen> {
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                                     decoration: BoxDecoration(
-                                      color: Colors.white.withOpacity(0.2),
+                                      color: Colors.white.withValues(alpha: 0.2),
                                       borderRadius: BorderRadius.circular(20),
                                     ),
                                     child: const Text(
@@ -927,7 +924,7 @@ class _VisitorHomeScreenState extends ConsumerState<VisitorHomeScreen> {
                                   Text(
                                     'Rejoignez des milliers d\'étudiants et d\'enseignants dès aujourd\'hui. Sans carte bancaire.',
                                     style: TextStyle(
-                                      color: Colors.white.withOpacity(0.85),
+                                      color: Colors.white.withValues(alpha: 0.85),
                                       fontSize: 14,
                                     ),
                                   ),
@@ -954,75 +951,6 @@ class _VisitorHomeScreenState extends ConsumerState<VisitorHomeScreen> {
                   ),
 
                   const SizedBox(height: 60),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildRoleSpaceCard({
-    required String roleTag,
-    required Color roleColor,
-    required Color roleBgColor,
-    required String title,
-    required VoidCallback onTap,
-    required double width,
-  }) {
-    return SizedBox(
-      width: width,
-      child: Container(
-        padding: const EdgeInsets.all(22),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: roleBgColor,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                roleTag,
-                style: TextStyle(
-                  color: roleColor,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 12,
-                ),
-              ),
-            ),
-            const SizedBox(height: 14),
-            Text(
-              title,
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF0F172A),
-                height: 1.3,
-              ),
-            ),
-            const SizedBox(height: 20),
-            InkWell(
-              onTap: onTap,
-              child: Row(
-                children: [
-                  Text(
-                    'Se connecter',
-                    style: TextStyle(
-                      color: roleColor,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  Icon(Icons.arrow_forward, size: 14, color: roleColor),
                 ],
               ),
             ),
@@ -1104,7 +1032,7 @@ class _VisitorHomeScreenState extends ConsumerState<VisitorHomeScreen> {
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: color.withOpacity(0.3),
+                    color: color.withValues(alpha: 0.3),
                     blurRadius: 8,
                     offset: const Offset(0, 3),
                   ),
@@ -1191,14 +1119,14 @@ class _InteractiveStepCardState extends State<_InteractiveStepCard> {
           color: Colors.white,
           borderRadius: BorderRadius.circular(24),
           border: Border.all(
-            color: _isHovered ? widget.accentColor.withOpacity(0.4) : const Color(0xFFE2E8F0),
+            color: _isHovered ? widget.accentColor.withValues(alpha: 0.4) : const Color(0xFFE2E8F0),
             width: _isHovered ? 1.5 : 1.0,
           ),
           boxShadow: [
             BoxShadow(
               color: _isHovered
-                  ? widget.accentColor.withOpacity(0.12)
-                  : Colors.black.withOpacity(0.02),
+                  ? widget.accentColor.withValues(alpha: 0.12)
+                  : Colors.black.withValues(alpha: 0.02),
               blurRadius: _isHovered ? 20 : 12,
               offset: Offset(0, _isHovered ? 10 : 4),
             ),
@@ -1312,12 +1240,12 @@ class _InteractiveQuizCardState extends State<_InteractiveQuizCard> {
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: _isHovered ? widget.accentColor.withOpacity(0.5) : const Color(0xFFE2E8F0),
+            color: _isHovered ? widget.accentColor.withValues(alpha: 0.5) : const Color(0xFFE2E8F0),
             width: _isHovered ? 1.5 : 1,
           ),
           boxShadow: [
             BoxShadow(
-              color: _isHovered ? widget.accentColor.withOpacity(0.12) : Colors.black.withOpacity(0.02),
+              color: _isHovered ? widget.accentColor.withValues(alpha: 0.12) : Colors.black.withValues(alpha: 0.02),
               blurRadius: _isHovered ? 20 : 10,
               offset: Offset(0, _isHovered ? 8 : 2),
             ),
@@ -1347,7 +1275,7 @@ class _InteractiveQuizCardState extends State<_InteractiveQuizCard> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                             decoration: BoxDecoration(
-                              color: widget.accentColor.withOpacity(0.09),
+                              color: widget.accentColor.withValues(alpha: 0.09),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
@@ -1360,31 +1288,30 @@ class _InteractiveQuizCardState extends State<_InteractiveQuizCard> {
                             ),
                           ),
                           const Spacer(),
-                          if (quiz.codeAcces != null)
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF1F5F9),
-                                borderRadius: BorderRadius.circular(6),
-                                border: Border.all(color: const Color(0xFFE2E8F0)),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(Icons.pin, size: 12, color: Color(0xFF64748B)),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    quiz.codeAcces!,
-                                    style: const TextStyle(
-                                      fontFamily: 'monospace',
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 11,
-                                      color: Color(0xFF334155),
-                                    ),
-                                  ),
-                                ],
-                              ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF1F5F9),
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(color: const Color(0xFFE2E8F0)),
                             ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.pin, size: 12, color: Color(0xFF64748B)),
+                                const SizedBox(width: 4),
+                                Text(
+                                  quiz.codeAcces,
+                                  style: const TextStyle(
+                                    fontFamily: 'monospace',
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 11,
+                                    color: Color(0xFF334155),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 14),
@@ -1520,12 +1447,12 @@ class _InteractiveRoleCardState extends State<_InteractiveRoleCard> {
             color: Colors.white,
             borderRadius: BorderRadius.circular(22),
             border: Border.all(
-              color: _isHovered ? widget.roleColor.withOpacity(0.5) : const Color(0xFFE2E8F0),
+              color: _isHovered ? widget.roleColor.withValues(alpha: 0.5) : const Color(0xFFE2E8F0),
               width: _isHovered ? 1.5 : 1.0,
             ),
             boxShadow: [
               BoxShadow(
-                color: _isHovered ? widget.roleColor.withOpacity(0.12) : Colors.black.withOpacity(0.02),
+                color: _isHovered ? widget.roleColor.withValues(alpha: 0.12) : Colors.black.withValues(alpha: 0.02),
                 blurRadius: _isHovered ? 22 : 12,
                 offset: Offset(0, _isHovered ? 10 : 4),
               ),

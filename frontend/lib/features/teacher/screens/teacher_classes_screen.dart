@@ -8,7 +8,6 @@ import '../../../core/utils/app_alert.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../shared/widgets/edutech_dashboard_layout.dart';
 import '../../../shared/widgets/edutech_widgets.dart';
-import '../../../shared/widgets/edu_mascot.dart';
 import '../../../shared/widgets/pulse_3d_button.dart';
 
 class TeacherClassesScreen extends ConsumerStatefulWidget {
@@ -370,7 +369,7 @@ class _TeacherClassesScreenState extends ConsumerState<TeacherClassesScreen> {
                                 border: Border.all(color: const Color(0xFFE7E5E4), width: 1.2),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withOpacity(0.02),
+                                    color: Colors.black.withValues(alpha: 0.02),
                                     blurRadius: 10,
                                     offset: const Offset(0, 3),
                                   ),
@@ -391,7 +390,7 @@ class _TeacherClassesScreenState extends ConsumerState<TeacherClassesScreen> {
                                           width: 44,
                                           height: 44,
                                           decoration: BoxDecoration(
-                                            color: accent.withOpacity(0.12),
+                                            color: accent.withValues(alpha: 0.12),
                                             borderRadius: BorderRadius.circular(12),
                                           ),
                                           child: Center(

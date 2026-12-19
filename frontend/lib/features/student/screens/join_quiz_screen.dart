@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_error.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/pulse_3d_button.dart';
 import '../../../shared/widgets/quiz_pulse_logo.dart';
 import '../../../shared/widgets/responsive_container.dart';
@@ -129,7 +128,7 @@ class _JoinQuizScreenState extends State<JoinQuizScreen> {
                 border: Border.all(color: const Color(0xFFE2E8F0)),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.04),
+                    color: Colors.black.withValues(alpha: 0.04),
                     blurRadius: 20,
                     offset: const Offset(0, 8),
                   ),
@@ -148,7 +147,7 @@ class _JoinQuizScreenState extends State<JoinQuizScreen> {
                       borderRadius: BorderRadius.circular(20),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF2563EB).withOpacity(0.3),
+                          color: const Color(0xFF2563EB).withValues(alpha: 0.3),
                           blurRadius: 10,
                           offset: const Offset(0, 4),
                         ),
@@ -194,7 +193,7 @@ class _JoinQuizScreenState extends State<JoinQuizScreen> {
                               boxShadow: hasValue
                                   ? [
                                       BoxShadow(
-                                        color: const Color(0xFF2563EB).withOpacity(0.2),
+                                        color: const Color(0xFF2563EB).withValues(alpha: 0.2),
                                         blurRadius: 8,
                                         offset: const Offset(0, 2),
                                       ),

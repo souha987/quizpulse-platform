@@ -275,7 +275,7 @@ class _StudentClassDetailScreenState extends ConsumerState<StudentClassDetailScr
                           const SizedBox(height: 3),
                           Text(
                             'Cette fiche reste affichée dans votre espace pour assurer la traçabilité de votre parcours. Les nouvelles inscriptions et sessions sont désormais closes.',
-                            style: TextStyle(fontSize: 12.5, color: const Color(0xFFB91C1C).withOpacity(0.9)),
+                            style: TextStyle(fontSize: 12.5, color: const Color(0xFFB91C1C).withValues(alpha: 0.9)),
                           ),
                         ],
                       ),
@@ -294,7 +294,7 @@ class _StudentClassDetailScreenState extends ConsumerState<StudentClassDetailScr
                 border: Border.all(color: const Color(0xFFE2E8F0)),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.02),
+                    color: Colors.black.withValues(alpha: 0.02),
                     blurRadius: 10,
                     offset: const Offset(0, 4),
                   ),
@@ -652,7 +652,7 @@ class _StudentClassDetailScreenState extends ConsumerState<StudentClassDetailScr
         border: Border.all(color: const Color(0xFFE2E8F0)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.015),
+            color: Colors.black.withValues(alpha: 0.015),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -739,7 +739,7 @@ class _StudentClassDetailScreenState extends ConsumerState<StudentClassDetailScr
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
               decoration: BoxDecoration(
-                color: isSelected ? Colors.white.withOpacity(0.25) : const Color(0xFFF1F5F9),
+                color: isSelected ? Colors.white.withValues(alpha: 0.25) : const Color(0xFFF1F5F9),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
@@ -829,7 +829,7 @@ class _StudentClassDetailScreenState extends ConsumerState<StudentClassDetailScr
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.015),
+                      color: Colors.black.withValues(alpha: 0.015),
                       blurRadius: 8,
                       offset: const Offset(0, 2),
                     ),
@@ -1170,7 +1170,7 @@ class _StudentClassDetailScreenState extends ConsumerState<StudentClassDetailScr
         border: Border.all(color: const Color(0xFFE2E8F0)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.015),
+            color: Colors.black.withValues(alpha: 0.015),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -1217,7 +1217,7 @@ class _StudentClassDetailScreenState extends ConsumerState<StudentClassDetailScr
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: studentItems.length,
-            separatorBuilder: (_, __) => const Divider(height: 1, color: Color(0xFFF1F5F9)),
+            separatorBuilder: (_, _) => const Divider(height: 1, color: Color(0xFFF1F5F9)),
             itemBuilder: (context, index) {
               final item = studentItems[index];
               final etudiant = item['etudiant'] as Map<String, dynamic>? ?? {};
@@ -1268,7 +1268,7 @@ class _StudentClassDetailScreenState extends ConsumerState<StudentClassDetailScr
                         children: [
                           CircleAvatar(
                             radius: 17,
-                            backgroundColor: avatarColor.withOpacity(0.12),
+                            backgroundColor: avatarColor.withValues(alpha: 0.12),
                             child: Text(
                               initials,
                               style: TextStyle(

@@ -312,8 +312,8 @@ class _EduMascotState extends State<EduMascot> with TickerProviderStateMixin {
     // Combine animation de saut (celebrate) et flottaison continue
     return AnimatedBuilder(
       animation: Listenable.merge([
-        if (_floatController != null) _floatController!,
-        if (_jumpController != null) _jumpController!,
+        ?_floatController,
+        ?_jumpController,
       ]),
       builder: (context, child) {
         final floatOffset = _floatAnimation?.value ?? 0.0;

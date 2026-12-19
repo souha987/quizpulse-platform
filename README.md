@@ -2,6 +2,8 @@
 
 [![QuizPulse CI](https://github.com/souha987/quizpulse-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/souha987/quizpulse-platform/actions/workflows/ci.yml)
 
+🌐 **Démo Web en ligne (GitHub Pages)** : https://souha987.github.io/quizpulse-platform/
+
 Plateforme web et mobile complète, professionnelle, sécurisée et modulaire pour la création, la gestion et le passage d'évaluations et de quiz éducatifs.
 
 ---

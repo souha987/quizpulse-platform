@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_error.dart';
 import '../../../core/utils/app_alert.dart';
 import '../../../shared/widgets/edutech_dashboard_layout.dart';
-import '../../../shared/widgets/pulse_3d_button.dart';
 
 class AdminModerationScreen extends StatefulWidget {
   const AdminModerationScreen({super.key});
@@ -393,7 +391,7 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: filtered.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 14),
+                separatorBuilder: (_, _) => const SizedBox(height: 14),
                 itemBuilder: (context, index) {
                   final q = filtered[index];
                   final quizId = (q['id'] ?? '').toString();
@@ -423,7 +421,7 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
                           width: 48,
                           height: 48,
                           decoration: BoxDecoration(
-                            color: _getSubjectColor(matiere).withOpacity(0.12),
+                            color: _getSubjectColor(matiere).withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: Icon(
@@ -457,7 +455,7 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                     decoration: BoxDecoration(
-                                      color: _getSubjectColor(matiere).withOpacity(0.12),
+                                      color: _getSubjectColor(matiere).withValues(alpha: 0.12),
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Text(
@@ -651,55 +649,6 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
         ),
       ),
     );
-  }
-
-  String _formatStatusLabel(String statut) {
-    switch (statut) {
-      case 'PUBLIE':
-        return 'Publié';
-      case 'BROUILLON':
-        return 'Brouillon';
-      case 'ARCHIVE':
-        return 'Archivé';
-      default:
-        return statut;
-    }
-  }
-
-  Color _getStatusColor(String statut) {
-    switch (statut) {
-      case 'PUBLIE':
-        return const Color(0xFF047857);
-      case 'BROUILLON':
-        return const Color(0xFFB45309);
-      case 'ARCHIVE':
-      default:
-        return const Color(0xFF475569);
-    }
-  }
-
-  Color _getStatusBg(String statut) {
-    switch (statut) {
-      case 'PUBLIE':
-        return const Color(0xFFECFDF5);
-      case 'BROUILLON':
-        return const Color(0xFFFEF3C7);
-      case 'ARCHIVE':
-      default:
-        return const Color(0xFFF1F5F9);
-    }
-  }
-
-  Color _getStatusBorder(String statut) {
-    switch (statut) {
-      case 'PUBLIE':
-        return const Color(0xFFA7F3D0);
-      case 'BROUILLON':
-        return const Color(0xFFFDE68A);
-      case 'ARCHIVE':
-      default:
-        return const Color(0xFFCBD5E1);
-    }
   }
 
   Color _getSubjectColor(String matiere) {

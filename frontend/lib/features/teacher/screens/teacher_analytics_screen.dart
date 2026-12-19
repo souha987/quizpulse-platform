@@ -3,16 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_error.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_alert.dart';
 import '../../../models/quiz_model.dart';
 import '../../../shared/widgets/edutech_dashboard_layout.dart';
 import '../../../shared/widgets/edutech_widgets.dart';
 import '../../../shared/widgets/pulse_3d_button.dart';
-import '../../../shared/widgets/edu_mascot.dart';
 
 class TeacherAnalyticsScreen extends ConsumerStatefulWidget {
   final String? quizId;
@@ -217,7 +214,6 @@ class _TeacherAnalyticsScreenState extends ConsumerState<TeacherAnalyticsScreen>
 
   @override
   Widget build(BuildContext context) {
-    final title = _analytics?['titre'] ?? 'Sélectionnez un quiz';
     final totalTentatives = (_analytics?['totalTentatives'] as num?)?.toInt() ?? 0;
     final scoreMoyen = (_analytics?['scoreMoyen'] as num?)?.toDouble() ?? 0.0;
     final tauxReussite = (_analytics?['tauxReussiteGlobal'] as num?)?.toInt() ?? 0;
@@ -585,7 +581,7 @@ class _TeacherAnalyticsScreenState extends ConsumerState<TeacherAnalyticsScreen>
                                 : (studentDisplayName.isNotEmpty ? studentDisplayName[0] : "E");
 
                             return DataRow(
-                              color: isCheated ? MaterialStateProperty.all(const Color(0xFFFEF2F2)) : null,
+                              color: isCheated ? WidgetStateProperty.all(const Color(0xFFFEF2F2)) : null,
                               cells: [
                                 DataCell(
                                   Row(
@@ -694,58 +690,6 @@ class _TeacherAnalyticsScreenState extends ConsumerState<TeacherAnalyticsScreen>
                 ),
               ),
             ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMetricCard({
-    required String title,
-    required String value,
-    required String subtitle,
-    required IconData icon,
-    required Color color,
-    required Color bgColor,
-    required Color cardBg,
-    required Color borderColor,
-    required double width,
-  }) {
-    return SizedBox(
-      width: width,
-      child: Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: cardBg,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: borderColor, width: 1.2),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    title,
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF71717A)),
-                  ),
-                ),
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(color: bgColor, borderRadius: BorderRadius.circular(10)),
-                  child: Icon(icon, color: color, size: 18),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(
-              value,
-              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: Color(0xFF18181B), letterSpacing: -0.8),
-            ),
-            const SizedBox(height: 4),
-            Text(subtitle, style: const TextStyle(fontSize: 12, color: Color(0xFFA1A1AA), fontWeight: FontWeight.w500)),
           ],
         ),
       ),

@@ -1,14 +1,12 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_error.dart';
 import '../../../core/utils/app_alert.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../shared/widgets/edutech_dashboard_layout.dart';
-import '../../../shared/widgets/pulse_3d_button.dart';
 
 class AdminUsersScreen extends ConsumerStatefulWidget {
   const AdminUsersScreen({super.key});
@@ -310,7 +308,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: filtered.length,
-                      separatorBuilder: (_, __) => const Divider(height: 1, color: Color(0xFFF4F4F5)),
+                      separatorBuilder: (_, _) => const Divider(height: 1, color: Color(0xFFF4F4F5)),
                       itemBuilder: (context, index) {
                         final u = filtered[index];
                         final prenom = (u['prenom'] ?? '').toString();

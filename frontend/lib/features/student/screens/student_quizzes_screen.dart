@@ -8,8 +8,6 @@ import '../../../core/utils/app_alert.dart';
 import '../../../models/quiz_model.dart';
 import '../../../shared/widgets/edutech_dashboard_layout.dart';
 import '../../../shared/widgets/edutech_widgets.dart';
-import '../../../shared/widgets/edu_mascot.dart';
-import '../../../shared/widgets/fade_slide_in.dart';
 import '../../../shared/widgets/pulse_3d_button.dart';
 
 class StudentQuizzesScreen extends ConsumerStatefulWidget {
@@ -376,7 +374,7 @@ class _StudentQuizzesScreenState extends ConsumerState<StudentQuizzesScreen> {
                   final statusLabel = isCheated
                       ? '⚠️ Fraude détectée • 0.0/20'
                       : (isDone
-                          ? 'Complété • Note : ${score != null ? "${score}/20" : "Rendue"}'
+                          ? 'Complété • Note : ${score != null ? "$score/20" : "Rendue"}'
                           : 'Classe : ${quiz.classeNom ?? "Assigné"}');
 
                   final buttonLabel = isCheated

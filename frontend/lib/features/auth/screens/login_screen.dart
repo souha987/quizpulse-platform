@@ -5,7 +5,6 @@ import '../../../models/user_model.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../core/utils/app_alert.dart';
 import '../../../shared/widgets/pulse_3d_button.dart';
-import '../../../shared/widgets/quiz_pulse_logo.dart';
 import '../../../shared/widgets/responsive_container.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -119,7 +118,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             fit: BoxFit.cover,
           ),
           Container(
-            color: const Color(0xFF1E3A8A).withOpacity(0.50),
+            color: const Color(0xFF1E3A8A).withValues(alpha: 0.50),
           ),
 
           // Contenu centré (avec marge haute pour laisser place au bouton Retour)
@@ -137,7 +136,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       border: Border.all(color: const Color(0xFFE2E8F0)),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.18),
+                          color: Colors.black.withValues(alpha: 0.18),
                           blurRadius: 32,
                           offset: const Offset(0, 12),
                         ),
@@ -164,7 +163,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 border: Border.all(color: const Color(0xFFC7D2FE), width: 1.5),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: const Color(0xFF2563EB).withOpacity(0.12),
+                                    color: const Color(0xFF2563EB).withValues(alpha: 0.12),
                                     blurRadius: 16,
                                     offset: const Offset(0, 6),
                                   ),

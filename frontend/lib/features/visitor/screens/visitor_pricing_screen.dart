@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/responsive_container.dart';
 
 class VisitorPricingScreen extends StatelessWidget {
@@ -72,7 +71,7 @@ class VisitorPricingScreen extends StatelessWidget {
                             border: Border.all(color: const Color(0xFFE2E8F0), width: 1.2),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.02),
+                                color: Colors.black.withValues(alpha: 0.02),
                                 blurRadius: 12,
                                 offset: const Offset(0, 4),
                               ),
@@ -139,7 +138,7 @@ class VisitorPricingScreen extends StatelessWidget {
                             border: Border.all(color: const Color(0xFF2563EB), width: 2),
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFF2563EB).withOpacity(0.08),
+                                color: const Color(0xFF2563EB).withValues(alpha: 0.08),
                                 blurRadius: 24,
                                 offset: const Offset(0, 10),
                               ),

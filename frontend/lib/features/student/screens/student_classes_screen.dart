@@ -7,7 +7,6 @@ import '../../../core/network/api_error.dart';
 import '../../../core/utils/app_alert.dart';
 import '../../../shared/widgets/edutech_dashboard_layout.dart';
 import '../../../shared/widgets/edutech_widgets.dart';
-import '../../../shared/widgets/edu_mascot.dart';
 import '../../../shared/widgets/pulse_3d_button.dart';
 
 class StudentClassesScreen extends ConsumerStatefulWidget {

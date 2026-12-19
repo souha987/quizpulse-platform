@@ -220,13 +220,12 @@ class _AdminFinanceScreenState extends State<AdminFinanceScreen> {
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: filtered.length,
-                      separatorBuilder: (_, __) => const Divider(height: 1, color: Color(0xFFF4F4F5)),
+                      separatorBuilder: (_, _) => const Divider(height: 1, color: Color(0xFFF4F4F5)),
                       itemBuilder: (context, index) {
                         final p = filtered[index];
                         final refStr = (p['reference'] ?? p['id']?.toString().substring(0, 8) ?? 'N/A').toString();
                         final montant = (p['montant'] ?? 0.0);
                         final moyen = (p['moyenPaiement'] ?? 'STRIPE_CARD').toString();
-                        final statut = (p['statut'] ?? 'VALIDE').toString();
                         final dateStr = p['datePaiement'] != null
                             ? DateFormat('dd/MM/yyyy HH:mm').format(DateTime.parse(p['datePaiement']))
                             : 'N/A';

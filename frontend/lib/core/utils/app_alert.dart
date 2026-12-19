@@ -86,7 +86,7 @@ class AppAlert {
     String? title,
   }) {
     if (backgroundColor != null) {
-      final v = backgroundColor.value;
+      final v = backgroundColor.toARGB32();
       if (v == 0xFFEF4444 || v == 0xFFDC2626 || backgroundColor == AppTheme.danger) {
         error(context, message, title: title);
         return;
@@ -241,15 +241,15 @@ class _TopAlertWidgetState extends State<_TopAlertWidget>
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: _accentColor.withOpacity(0.35), width: 1.2),
+                      border: Border.all(color: _accentColor.withValues(alpha: 0.35), width: 1.2),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.08),
+                          color: Colors.black.withValues(alpha: 0.08),
                           blurRadius: 18,
                           offset: const Offset(0, 6),
                         ),
                         BoxShadow(
-                          color: _accentColor.withOpacity(0.06),
+                          color: _accentColor.withValues(alpha: 0.06),
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),
@@ -262,7 +262,7 @@ class _TopAlertWidgetState extends State<_TopAlertWidget>
                           border: Border(
                             left: BorderSide(color: _accentColor, width: 4.5),
                           ),
-                          color: _bgTint.withOpacity(0.4),
+                          color: _bgTint.withValues(alpha: 0.4),
                         ),
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                         child: Row(
@@ -271,7 +271,7 @@ class _TopAlertWidgetState extends State<_TopAlertWidget>
                             Container(
                               padding: const EdgeInsets.all(6),
                               decoration: BoxDecoration(
-                                color: _accentColor.withOpacity(0.12),
+                                color: _accentColor.withValues(alpha: 0.12),
                                 shape: BoxShape.circle,
                               ),
                               child: Icon(_icon, color: _accentColor, size: 20),
@@ -314,7 +314,7 @@ class _TopAlertWidgetState extends State<_TopAlertWidget>
                                 child: Icon(
                                   Icons.close_rounded,
                                   size: 18,
-                                  color: AppTheme.textMuted.withOpacity(0.7),
+                                  color: AppTheme.textMuted.withValues(alpha: 0.7),
                                 ),
                               ),
                             ),

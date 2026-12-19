@@ -246,7 +246,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.18),
+                            color: Colors.white.withValues(alpha: 0.18),
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: const Text(
@@ -543,7 +543,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: _recentAttempts.length > 5 ? 5 : _recentAttempts.length,
-              separatorBuilder: (_, __) => const Divider(height: 1, color: Color(0xFFF1F5F9)),
+              separatorBuilder: (_, _) => const Divider(height: 1, color: Color(0xFFF1F5F9)),
               itemBuilder: (context, index) {
                 final att = _recentAttempts[index];
                 final quizTitle = att.quizTitre;
@@ -693,7 +693,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: _myClasses.length,
-              separatorBuilder: (_, __) => const Divider(height: 1, color: Color(0xFFF1F5F9)),
+              separatorBuilder: (_, _) => const Divider(height: 1, color: Color(0xFFF1F5F9)),
               itemBuilder: (context, index) {
                 final item = _myClasses[index];
                 final cls = (item is Map && item['classe'] != null)

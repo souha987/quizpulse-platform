@@ -2,12 +2,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import '../../../core/network/api_client.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../models/attempt_model.dart';
 import '../../../shared/widgets/edutech_dashboard_layout.dart';
-import '../../../shared/widgets/pulse_3d_button.dart';
 import '../../../shared/widgets/edu_mascot.dart';
 import '../../../shared/widgets/fade_slide_in.dart';
 
@@ -211,7 +208,7 @@ class _StudentHistoryScreenState extends ConsumerState<StudentHistoryScreen> {
                         border: Border.all(color: const Color(0xFFE2E8F0)),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.02),
+                            color: Colors.black.withValues(alpha: 0.02),
                             blurRadius: 8,
                             offset: const Offset(0, 2),
                           ),
@@ -256,7 +253,7 @@ class _StudentHistoryScreenState extends ConsumerState<StudentHistoryScreen> {
                                               Container(
                                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                                 decoration: BoxDecoration(
-                                                  color: subjectColor.withOpacity(0.12),
+                                                  color: subjectColor.withValues(alpha: 0.12),
                                                   borderRadius: BorderRadius.circular(6),
                                                 ),
                                                 child: Text(
@@ -583,7 +580,7 @@ class _StudentHistoryScreenState extends ConsumerState<StudentHistoryScreen> {
           border: Border.all(color: const Color(0xFFE2E8F0)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.02),
+              color: Colors.black.withValues(alpha: 0.02),
               blurRadius: 10,
               offset: const Offset(0, 3),
             ),
@@ -724,8 +721,8 @@ class _StudentHistoryScreenState extends ConsumerState<StudentHistoryScreen> {
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: [
-                            const Color(0xFF2563EB).withOpacity(0.18),
-                            const Color(0xFF2563EB).withOpacity(0.01),
+                            const Color(0xFF2563EB).withValues(alpha: 0.18),
+                            const Color(0xFF2563EB).withValues(alpha: 0.01),
                           ],
                         ),
                       ),

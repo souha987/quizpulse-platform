@@ -4,15 +4,11 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/network/api_client.dart';
-import '../../../core/network/api_error.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../models/quiz_model.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../shared/widgets/edutech_dashboard_layout.dart';
 import '../../../shared/widgets/edutech_widgets.dart';
 import '../../../shared/widgets/pulse_3d_button.dart';
-import '../../../shared/widgets/fade_slide_in.dart';
-import '../../../shared/widgets/edu_mascot.dart';
 
 class TeacherDashboardScreen extends ConsumerStatefulWidget {
   const TeacherDashboardScreen({super.key});
@@ -26,7 +22,6 @@ class _TeacherDashboardScreenState extends ConsumerState<TeacherDashboardScreen>
   List<dynamic> _classes = [];
   Map<String, dynamic>? _subData;
   Map<String, dynamic>? _overview;
-  bool _isLoading = true;
   Timer? _refreshTimer;
 
   @override
@@ -45,7 +40,6 @@ class _TeacherDashboardScreenState extends ConsumerState<TeacherDashboardScreen>
   }
 
   Future<void> _loadTeacherData({bool silent = false}) async {
-    if (!silent) setState(() => _isLoading = true);
     try {
       List<QuizModel> quizzesList = [];
       try {
@@ -79,14 +73,9 @@ class _TeacherDashboardScreenState extends ConsumerState<TeacherDashboardScreen>
           _subData = sub;
           _classes = classesList;
           _overview = overview;
-          _isLoading = false;
         });
       }
-    } catch (_) {
-      if (mounted && !silent) {
-        setState(() => _isLoading = false);
-      }
-    }
+    } catch (_) {}
   }
 
   String _formatTimeAgo(DateTime dt) {
@@ -349,7 +338,7 @@ class _TeacherDashboardScreenState extends ConsumerState<TeacherDashboardScreen>
                                 teacher: profName.isNotEmpty ? 'Prof. $profName' : 'Enseignant',
                                 duration: '${quiz.dureeMinutes} min',
                                 questions: '${quiz.nbQuestions ?? quiz.questions?.length ?? 0} questions',
-                                pinCode: quiz.codeAcces ?? 'N/A',
+                                pinCode: quiz.codeAcces,
                                 status: quiz.statut == 'PUBLIE' ? 'Publié' : (quiz.statut == 'BROUILLON' ? 'Brouillon' : 'Archivé'),
                                 onManage: () => context.push('/teacher/quiz/${quiz.id}/edit'),
                               ),

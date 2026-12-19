@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_alert.dart';
 import '../../../models/quiz_model.dart';
 import '../../../shared/widgets/pulse_3d_button.dart';
@@ -45,7 +44,7 @@ class ShareModal extends StatelessWidget {
           borderRadius: BorderRadius.circular(28),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF2563EB).withOpacity(0.12),
+              color: const Color(0xFF2563EB).withValues(alpha: 0.12),
               blurRadius: 30,
               offset: const Offset(0, 10),
             ),
@@ -99,7 +98,7 @@ class ShareModal extends StatelessWidget {
                   border: Border.all(color: const Color(0xFFE2E8F0), width: 2),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.04),
+                      color: Colors.black.withValues(alpha: 0.04),
                       blurRadius: 16,
                       offset: const Offset(0, 6),
                     ),

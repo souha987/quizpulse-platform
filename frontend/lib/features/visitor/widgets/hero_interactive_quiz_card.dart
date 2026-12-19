@@ -82,8 +82,8 @@ class _HeroInteractiveQuizCardState extends State<HeroInteractiveQuizCard>
             boxShadow: [
               BoxShadow(
                 color: isCorrect
-                    ? const Color(0xFF10B981).withOpacity(0.25)
-                    : const Color(0xFF2563EB).withOpacity(0.12),
+                    ? const Color(0xFF10B981).withValues(alpha: 0.25)
+                    : const Color(0xFF2563EB).withValues(alpha: 0.12),
                 blurRadius: 28,
                 offset: const Offset(0, 12),
               ),
@@ -208,7 +208,7 @@ class _HeroInteractiveQuizCardState extends State<HeroInteractiveQuizCard>
                         boxShadow: isSelected
                             ? [
                                 BoxShadow(
-                                  color: border.withOpacity(0.2),
+                                  color: border.withValues(alpha: 0.2),
                                   blurRadius: 8,
                                   offset: const Offset(0, 3),
                                 ),

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../models/question_model.dart';
 import '../../../providers/quiz_attempt_provider.dart';
 import '../../../shared/widgets/pulse_3d_button.dart';
@@ -340,7 +339,7 @@ class _ActiveQuizScreenState extends ConsumerState<ActiveQuizScreen>
                           boxShadow: isCurrent
                               ? [
                                   BoxShadow(
-                                    color: const Color(0xFF2563EB).withOpacity(0.2),
+                                    color: const Color(0xFF2563EB).withValues(alpha: 0.2),
                                     blurRadius: 4,
                                     offset: const Offset(0, 2),
                                   )
@@ -740,7 +739,7 @@ class _ActiveQuizScreenState extends ConsumerState<ActiveQuizScreen>
                             border: Border.all(color: const Color(0xFFE2E8F0)),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.015),
+                                color: Colors.black.withValues(alpha: 0.015),
                                 blurRadius: 10,
                                 offset: const Offset(0, 4),
                               ),
@@ -847,8 +846,8 @@ class _ActiveQuizScreenState extends ConsumerState<ActiveQuizScreen>
                                   boxShadow: [
                                     BoxShadow(
                                       color: isSelected
-                                          ? const Color(0xFF2563EB).withOpacity(0.08)
-                                          : Colors.black.withOpacity(0.01),
+                                          ? const Color(0xFF2563EB).withValues(alpha: 0.08)
+                                          : Colors.black.withValues(alpha: 0.01),
                                       blurRadius: isSelected ? 10 : 6,
                                       offset: Offset(0, isSelected ? 3 : 2),
                                     ),

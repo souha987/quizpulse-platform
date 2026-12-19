@@ -172,7 +172,7 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
                       children: [
                         Expanded(
                           child: DropdownButtonFormField<QuestionType>(
-                            value: type,
+                            initialValue: type,
                             decoration: const InputDecoration(labelText: 'Type de question'),
                             items: QuestionType.values
                                 .map((t) => DropdownMenuItem(value: t, child: Text(t.label)))
@@ -349,7 +349,7 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
                       children: [
                         Expanded(
                           child: DropdownButtonFormField<QuestionType>(
-                            value: type,
+                            initialValue: type,
                             decoration: const InputDecoration(labelText: 'Type de question'),
                             items: QuestionType.values
                                 .map((t) => DropdownMenuItem(value: t, child: Text(t.label)))
@@ -645,7 +645,7 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
                           border: Border.all(color: const Color(0xFFE2E8F0)),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withOpacity(0.02),
+                              color: Colors.black.withValues(alpha: 0.02),
                               blurRadius: 10,
                               offset: const Offset(0, 3),
                             ),
@@ -679,7 +679,7 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
                                 children: [
                                   Expanded(
                                     child: DropdownButtonFormField<int>(
-                                      value: _dureeMinutes,
+                                      initialValue: _dureeMinutes,
                                       decoration: const InputDecoration(labelText: 'Durée'),
                                       items: [5, 10, 15, 20, 30, 45, 60, 90]
                                           .map((d) => DropdownMenuItem(
@@ -691,7 +691,7 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
                                   const SizedBox(width: 14),
                                   Expanded(
                                     child: DropdownButtonFormField<bool>(
-                                      value: _estPublic,
+                                      initialValue: _estPublic,
                                       decoration: const InputDecoration(
                                         labelText: 'Visibilité',
                                         prefixIcon: Icon(Icons.visibility_outlined, color: Color(0xFF2563EB)),
@@ -729,7 +729,7 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
                               ),
                               const SizedBox(height: 14),
                               DropdownButtonFormField<String?>(
-                                value: (_classeId != null && _availableClasses.any((c) => c['id'] == _classeId))
+                                initialValue: (_classeId != null && _availableClasses.any((c) => c['id'] == _classeId))
                                     ? _classeId
                                     : null,
                                 decoration: InputDecoration(
@@ -769,7 +769,7 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
                               const SizedBox(height: 14),
                               if (_isEditing) ...[
                                 DropdownButtonFormField<String>(
-                                  value: _statut,
+                                  initialValue: _statut,
                                   decoration: const InputDecoration(
                                     labelText: 'Statut de publication',
                                     prefixIcon: Icon(Icons.flag_outlined, color: Color(0xFF2563EB)),

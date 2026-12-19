@@ -38,7 +38,7 @@ class _QuizResultScreenState extends ConsumerState<QuizResultScreen> {
             border: Border.all(color: const Color(0xFFD4AF37), width: 3), // Bordure dorée
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.08),
+                color: Colors.black.withValues(alpha: 0.08),
                 blurRadius: 20,
                 offset: const Offset(0, 8),
               ),
@@ -240,7 +240,7 @@ class _QuizResultScreenState extends ConsumerState<QuizResultScreen> {
                   border: Border.all(color: const Color(0xFFE2E8F0)),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.03),
+                      color: Colors.black.withValues(alpha: 0.03),
                       blurRadius: 14,
                       offset: const Offset(0, 4),
                     ),
@@ -363,7 +363,7 @@ class _QuizResultScreenState extends ConsumerState<QuizResultScreen> {
                   border: Border.all(color: const Color(0xFFE2E8F0)),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.03),
+                      color: Colors.black.withValues(alpha: 0.03),
                       blurRadius: 16,
                       offset: const Offset(0, 4),
                     ),
@@ -495,7 +495,7 @@ class _QuizResultScreenState extends ConsumerState<QuizResultScreen> {
                     border: Border.all(color: const Color(0xFFE2E8F0)),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.02),
+                        color: Colors.black.withValues(alpha: 0.02),
                         blurRadius: 16,
                         offset: const Offset(0, 4),
                       ),
