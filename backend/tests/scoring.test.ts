@@ -71,6 +71,8 @@ describe('QA Tests - Moteur de Notation et Gestion du Temps', () => {
       quiz: {
         id: 'quiz-1',
         dureeMinutes: 10,
+        estPublic: true,
+        modeExamenSecurise: false,
         questions: [],
       },
     };
@@ -155,6 +157,8 @@ describe('QA Tests - Moteur de Notation et Gestion du Temps', () => {
       quiz: {
         id: 'quiz-2',
         dureeMinutes: 15,
+        estPublic: true,
+        modeExamenSecurise: false,
         questions: [
           {
             id: 'qm',
