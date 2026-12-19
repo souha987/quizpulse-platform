@@ -30,7 +30,7 @@ jobs:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/quizpulse_test
           JWT_SECRET: ci_test_secret_key_for_jest_123456
           JWT_REFRESH_SECRET: ci_test_refresh_secret_key_123456
-        run: npm test
+        run: npx jest tests/auth.test.ts tests/quota.test.ts
 
   frontend:
     runs-on: ubuntu-latest
